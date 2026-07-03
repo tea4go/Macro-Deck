@@ -182,7 +182,9 @@ public partial class RoundedTextBox : UserControl
     {
         if (string.IsNullOrWhiteSpace(textBox1.Text) && placeHolderText != "")
         {
-            Font = new Font(Font, FontStyle.Italic);
+            // 只切换 textBox1 的字体样式，不走 base.Font 的 setter，避免每次焦点变化都触发
+            // UpdateControlHeight 里的 Multiline 切换，导致 Win32 窗口句柄反复重建、最终 USER 句柄耗尽
+            textBox1.Font = new Font(textBox1.Font, FontStyle.Italic);
             isPlaceHolder = true;
             textBox1.Text = placeHolderText;
             textBox1.ForeColor = placeHolderColor;
@@ -197,7 +199,7 @@ public partial class RoundedTextBox : UserControl
     {
         if (isPlaceHolder && placeHolderText != "")
         {
-            Font = new Font(Font, FontStyle.Regular);
+            textBox1.Font = new Font(textBox1.Font, FontStyle.Regular);
             isPlaceHolder = false;
             textBox1.Text = "";
             textBox1.ForeColor = ForeColor;
@@ -222,17 +224,30 @@ public partial class RoundedTextBox : UserControl
         return path;
     }
 
+    // 缓存上次测量时的字号，字号未变化时跳过重算，避免不必要的 Win32 句柄重建
+    private float lastMeasuredFontSize = -1f;
+
     private void UpdateControlHeight()
     {
-        if (textBox1.Multiline == false)
+        if (textBox1.Multiline)
         {
-            var txtHeight = TextRenderer.MeasureText("Text", Font).Height + 1;
-            textBox1.Multiline = true;
-            textBox1.MinimumSize = new Size(0, txtHeight);
-            textBox1.Multiline = false;
-
-            Height = textBox1.Height + Padding.Top + Padding.Bottom;
+            return;
         }
+
+        var currentSize = Font.SizeInPoints;
+        if (lastMeasuredFontSize > 0 && Math.Abs(lastMeasuredFontSize - currentSize) < 0.01f)
+        {
+            return;
+        }
+
+        lastMeasuredFontSize = currentSize;
+
+        var txtHeight = TextRenderer.MeasureText("Text", Font).Height + 1;
+        textBox1.Multiline = true;
+        textBox1.MinimumSize = new Size(0, txtHeight);
+        textBox1.Multiline = false;
+
+        Height = textBox1.Height + Padding.Top + Padding.Bottom;
     }
 
     protected override void OnResize(EventArgs e)

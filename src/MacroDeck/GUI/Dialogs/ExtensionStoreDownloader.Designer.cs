@@ -49,7 +49,7 @@ namespace SuchByte.MacroDeck.GUI.Dialogs
             btnDone.HoverColor = Color.Empty;
             btnDone.Icon = null;
             btnDone.Location = new Point(274, 537);
-            btnDone.Margin = new Padding(4, 4, 4, 4);
+            btnDone.Margin = new Padding(4);
             btnDone.Name = "btnDone";
             btnDone.Progress = 0;
             btnDone.ProgressColor = Color.FromArgb(0, 103, 225);
@@ -66,17 +66,17 @@ namespace SuchByte.MacroDeck.GUI.Dialogs
             // downloadList
             // 
             downloadList.AutoScroll = true;
-            downloadList.Location = new Point(9, 40);
-            downloadList.Margin = new Padding(4, 4, 4, 4);
+            downloadList.Location = new Point(9, 75);
+            downloadList.Margin = new Padding(4);
             downloadList.Name = "downloadList";
-            downloadList.Size = new Size(910, 488);
+            downloadList.Size = new Size(910, 453);
             downloadList.TabIndex = 6;
             // 
             // lblPackagesToDownload
             // 
             lblPackagesToDownload.Font = new Font("Tahoma", 9.75F);
             lblPackagesToDownload.ForeColor = Color.Silver;
-            lblPackagesToDownload.Location = new Point(9, 2);
+            lblPackagesToDownload.Location = new Point(9, 15);
             lblPackagesToDownload.Margin = new Padding(4, 0, 4, 0);
             lblPackagesToDownload.Name = "lblPackagesToDownload";
             lblPackagesToDownload.Size = new Size(368, 34);
@@ -94,7 +94,7 @@ namespace SuchByte.MacroDeck.GUI.Dialogs
             Controls.Add(btnDone);
             Margin = new Padding(6, 9, 6, 9);
             Name = "ExtensionStoreDownloader";
-            Padding = new Padding(3, 3, 3, 3);
+            Padding = new Padding(3);
             ShowIcon = true;
             Text = "Extension Store Downloader";
             Load += ExtensionStoreDownloader_Load;
