@@ -141,8 +141,9 @@ namespace SuchByte.MacroDeck.GUI.CustomControls.Notifications
             // 
             // NotificationItem
             // 
-            AutoScaleDimensions = new SizeF(10F, 22F);
-            AutoScaleMode = AutoScaleMode.Font;
+            // 关掉 AutoScaleMode.Font：宽度已被 MinimumSize/MaximumSize 锁死在 520，
+            // 字体族变化时按 (10F,22F) 基线缩放会让子控件位置偏移与锁死宽度冲突
+            AutoScaleMode = AutoScaleMode.None;
             AutoSize = true;
             BackColor = Color.FromArgb(45, 45, 45);
             Controls.Add(btnRemove);

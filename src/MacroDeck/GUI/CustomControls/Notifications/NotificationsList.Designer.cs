@@ -54,8 +54,9 @@ namespace SuchByte.MacroDeck.GUI.CustomControls.Notifications
             // 
             // NotificationsList
             // 
-            this.AutoScaleDimensions = new SizeF(7F, 14F);
-            this.AutoScaleMode = AutoScaleMode.Font;
+            // 关掉 AutoScaleMode.Font：内部 notificationList 已通过 MinimumSize/MaximumSize
+            // 明确约束尺寸，字体缩放坐标反而会破坏这些约束
+            this.AutoScaleMode = AutoScaleMode.None;
             this.AutoSize = true;
             this.AutoSizeMode = AutoSizeMode.GrowAndShrink;
             this.BackColor = Color.FromArgb(65, 65, 65);
