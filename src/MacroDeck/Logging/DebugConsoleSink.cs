@@ -17,6 +17,9 @@ public class DebugConsoleSink : ILogEventSink
     /// <summary>环形缓冲最大条目数，超出后丢弃最早条目</summary>
     private const int BufferCapacity = 1000;
 
+    /// <summary>初始回放时最多显示的条目数，避免打开控制台瞬间滚动过多历史日志</summary>
+    private const int InitialReplayCount = 100;
+
     private static readonly object BufferLock = new();
     private static readonly Queue<BufferedEntry> Buffer = new();
 
@@ -81,8 +84,11 @@ public class DebugConsoleSink : ILogEventSink
             Buffer.Clear();
         }
 
-        foreach (var entry in snapshot)
+        // 只回放最后 InitialReplayCount 条，避免打开时一次性刷入过多历史滚动
+        var start = Math.Max(0, snapshot.Length - InitialReplayCount);
+        for (var i = start; i < snapshot.Length; i++)
         {
+            var entry = snapshot[i];
             console.AppendText(entry.Text, entry.Source, entry.Color);
         }
     }

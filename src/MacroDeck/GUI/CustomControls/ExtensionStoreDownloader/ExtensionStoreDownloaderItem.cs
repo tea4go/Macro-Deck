@@ -21,6 +21,12 @@ public partial class ExtensionStoreDownloaderItem : RoundedUserControl
 
     public ApiV2Extension ApiV2Extension { get; private set; }
 
+    /// <summary>本次安装是否失败（下载失败、校验失败、安装失败或被取消都视为失败）</summary>
+    public bool Failed { get; private set; }
+
+    /// <summary>是否已经通知过一次完成事件。用于让 Cancel/Finished 幂等，避免上层双计数</summary>
+    private bool _completed;
+
     public event EventHandler OnInstallationCompleted;
 
     private CancellationTokenSource _cancellationTokenSource = new();
@@ -40,6 +46,11 @@ public partial class ExtensionStoreDownloaderItem : RoundedUserControl
         {
             await DownloadAndInstallPackage();
         }
+        catch (OperationCanceledException)
+        {
+            // 用户按 Abort 或外部调用 Cancel() 会取消 token，正在飞的请求抛出取消异常属于预期。
+            // Cancel() 内部已经更新 UI 并触发完成事件，这里再走一次 Cancel() 会双触发上层计数。
+        }
         catch (Exception ex)
         {
             Logger.Error(ex.Message);
@@ -50,6 +61,9 @@ public partial class ExtensionStoreDownloaderItem : RoundedUserControl
 
     public void Cancel()
     {
+        if (_completed) return;
+        _completed = true;
+
         _cancellationTokenSource.Cancel();
         Invoke(() =>
         {
@@ -58,6 +72,7 @@ public partial class ExtensionStoreDownloaderItem : RoundedUserControl
             btnAbort.Visible = false;
         });
 
+        Failed = true;
         OnInstallationCompleted?.Invoke(this, EventArgs.Empty);
     }
 
@@ -72,17 +87,28 @@ public partial class ExtensionStoreDownloaderItem : RoundedUserControl
         var fileUrl = $"{Constants.ExtensionStoreApiBaseUrl}/rest/v2/files/{PackageInfo.PackageId}" +
             $"?apiVersion={MacroDeck.PluginApiVersion}" +
             $"&macroDeckVersion={MacroDeck.Version}";
+
+        Logger.Information("开始安装扩展 {PackageId}", PackageInfo.PackageId);
+        Logger.Information("  查询文件版本 URL：{FileUrl}", fileUrl);
+        Logger.Information("  查询扩展信息 URL：{ExtensionUrl}", extensionUrl);
+
         using var httpClient = new HttpClient();
         var file = await httpClient.GetFromJsonAsync<ApiV2ExtensionFile>(fileUrl, cancellationToken);
         if (file == null)
         {
-            lblStatus.Text = LanguageManager.Strings.Error;
+            // 之前只设置文本就返回，会导致下载器无法收到 OnInstallationCompleted，卡在等待状态
+            Logger.Error("从扩展商店获取 {PackageId} 的文件信息失败：响应为空", PackageInfo.PackageId);
+            Finished(error: true);
             return;
         }
 
         var downloadUrl = $"{Constants.ExtensionStoreApiBaseUrl}/rest/v2/files/download/{PackageInfo.PackageId}" +
             $"?fileVersion={file.Version}";
         var iconUrl = $"{Constants.ExtensionStoreApiBaseUrl}/rest/v2/extensions/icon/{PackageInfo.PackageId}";
+
+        Logger.Information("  下载扩展包 URL：{DownloadUrl}", downloadUrl);
+        Logger.Information("  下载图标 URL：{IconUrl}", iconUrl);
+
         ApiV2Extension = await httpClient.GetFromJsonAsync<ApiV2Extension>(extensionUrl, cancellationToken) ??
             throw new InvalidOperationException();
 
@@ -133,21 +159,21 @@ public partial class ExtensionStoreDownloaderItem : RoundedUserControl
     {
         if (!File.Exists(_destinationFileName))
         {
-            Finished();
             Logger.Error(
                 $"下载 {ApiV2Extension.Name} 失败：找不到 {ApiV2Extension.PackageId ?? "unknown.zip"}");
+            Finished(error: true);
             return;
         }
 
         var hash = await Sha256Utils.CalculateSha256Hash(_destinationFileName);
         if (!expectedFileHash.Equals(hash))
         {
-            Finished();
             Logger.Error($"{ApiV2Extension.Name} 的校验和不匹配！" +
                 Environment.NewLine +
                 $"服务器校验和：{expectedFileHash}" +
                 Environment.NewLine +
                 $"已下载文件的校验和：{hash}");
+            Finished(error: true);
             return;
         }
 
@@ -163,7 +189,7 @@ public partial class ExtensionStoreDownloaderItem : RoundedUserControl
         catch (Exception ex)
         {
             Logger.Error(ex, "反序列化扩展 {ExtensionName} 的清单时发生错误", ApiV2Extension.Name);
-            Finished();
+            Finished(error: true);
             return;
         }
 
@@ -182,7 +208,7 @@ public partial class ExtensionStoreDownloaderItem : RoundedUserControl
                 catch (Exception ex)
                 {
                     Logger.Error(ex, "安装扩展 {ExtensionName} 时发生错误", ApiV2Extension.Name);
-                    Finished();
+                    Finished(error: true);
                     return;
                 }
 
@@ -195,7 +221,7 @@ public partial class ExtensionStoreDownloaderItem : RoundedUserControl
                 catch (Exception ex)
                 {
                     Logger.Error(ex, "安装扩展 {ExtensionName} 时发生错误", ApiV2Extension.Name);
-                    Finished();
+                    Finished(error: true);
                     return;
                 }
 
@@ -226,6 +252,10 @@ public partial class ExtensionStoreDownloaderItem : RoundedUserControl
 
     private void Finished(bool error = false)
     {
+        if (_completed) return;
+        _completed = true;
+
+        Failed = error;
         Invoke(() =>
         {
             btnAbort.Visible = false;

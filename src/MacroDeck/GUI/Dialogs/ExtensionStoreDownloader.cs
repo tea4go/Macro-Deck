@@ -15,6 +15,7 @@ public partial class ExtensionStoreDownloader : DialogForm
 
     private int _pluginsToInstall;
     private int _pluginsInstalled;
+    private int _pluginsFailed;
 
     private List<ExtensionStoreDownloaderPackageInfoModel> _packageIds;
 
@@ -61,15 +62,25 @@ public partial class ExtensionStoreDownloader : DialogForm
             extensionStoreDownloaderItem.OnInstallationCompleted += (sender, e) =>
             {
                 _pluginsInstalled++;
+                if (sender is ExtensionStoreDownloaderItem completedItem && completedItem.Failed)
+                {
+                    _pluginsFailed++;
+                }
+
                 if (_pluginsInstalled == _pluginsToInstall)
                 {
+                    var succeeded = _pluginsToInstall - _pluginsFailed;
                     Invoke(() =>
                     {
-                        lblPackagesToDownload.Text = string.Format(LanguageManager.Strings.InstallationOfXPackagesDone,
-                            _pluginsToInstall);
+                        // 有失败项时如实汇报，不再一律显示"全部完成"
+                        lblPackagesToDownload.Text = _pluginsFailed > 0
+                            ? $"{LanguageManager.Strings.Error}: {_pluginsFailed} / {_pluginsToInstall}"
+                            : string.Format(LanguageManager.Strings.InstallationOfXPackagesDone, _pluginsToInstall);
                         btnDone.Visible = true;
                     });
-                    Logger.Information($"*** 已完成 {_pluginsToInstall} 个扩展包的安装 ***");
+                    Logger.Information(
+                        "*** 扩展包安装结束：成功 {Succeeded} 个，失败 {Failed} 个 ***",
+                        succeeded, _pluginsFailed);
                 }
             };
             Invoke(() => downloadList.Controls.Add(extensionStoreDownloaderItem));

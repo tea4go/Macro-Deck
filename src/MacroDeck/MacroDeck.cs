@@ -49,9 +49,10 @@ public class MacroDeck : NativeWindow
     public static readonly int ApiVersion = 20;
 
     /// <summary>
-    /// 插件 API 版本号，插件需要兼容此版本才能正常加载
+    /// 插件 API 版本号。作为查询扩展商店的 apiVersion 参数使用：服务端会用它筛选
+    /// minApiVersion &lt;= 该值 的插件文件。低于当前生态最低要求（40）会导致所有查询返回 404。
     /// </summary>
-    public static readonly int PluginApiVersion = 20;
+    public static readonly int PluginApiVersion = 40;
 
     /// <summary>
     /// 启动参数实例

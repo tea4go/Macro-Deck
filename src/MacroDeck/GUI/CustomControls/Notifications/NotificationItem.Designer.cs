@@ -47,9 +47,9 @@ namespace SuchByte.MacroDeck.GUI.CustomControls.Notifications
             // pluginIcon
             // 
             pluginIcon.BackgroundImageLayout = ImageLayout.Stretch;
-            pluginIcon.Location = new Point(8, 42);
+            pluginIcon.Location = new Point(11, 13);
             pluginIcon.Name = "pluginIcon";
-            pluginIcon.Size = new Size(50, 50);
+            pluginIcon.Size = new Size(71, 68);
             pluginIcon.TabIndex = 0;
             pluginIcon.TabStop = false;
             // 
@@ -58,7 +58,7 @@ namespace SuchByte.MacroDeck.GUI.CustomControls.Notifications
             lblPluginName.AutoSize = true;
             lblPluginName.Font = new Font("Tahoma", 9F, FontStyle.Bold);
             lblPluginName.ForeColor = Color.Silver;
-            lblPluginName.Location = new Point(64, 17);
+            lblPluginName.Location = new Point(96, 17);
             lblPluginName.Name = "lblPluginName";
             lblPluginName.Size = new Size(64, 22);
             lblPluginName.TabIndex = 1;
@@ -69,7 +69,7 @@ namespace SuchByte.MacroDeck.GUI.CustomControls.Notifications
             // 
             lblTitle.AutoSize = true;
             lblTitle.Font = new Font("Tahoma", 12F);
-            lblTitle.Location = new Point(63, 51);
+            lblTitle.Location = new Point(95, 51);
             lblTitle.Name = "lblTitle";
             lblTitle.Size = new Size(75, 29);
             lblTitle.TabIndex = 2;
@@ -77,7 +77,7 @@ namespace SuchByte.MacroDeck.GUI.CustomControls.Notifications
             // 
             // lblMessage
             // 
-            lblMessage.AutoSize = true;
+            lblMessage.Anchor = AnchorStyles.None;
             lblMessage.Font = new Font("Tahoma", 9.75F);
             lblMessage.Location = new Point(0, 0);
             lblMessage.Margin = new Padding(0);
@@ -101,14 +101,13 @@ namespace SuchByte.MacroDeck.GUI.CustomControls.Notifications
             // flowLayoutPanel1
             // 
             flowLayoutPanel1.AutoSize = true;
-            flowLayoutPanel1.AutoSizeMode = AutoSizeMode.GrowAndShrink;
             flowLayoutPanel1.Controls.Add(lblMessage);
             flowLayoutPanel1.Controls.Add(additionalControls);
             flowLayoutPanel1.FlowDirection = FlowDirection.TopDown;
-            flowLayoutPanel1.Location = new Point(64, 89);
+            flowLayoutPanel1.Location = new Point(96, 104);
             flowLayoutPanel1.Margin = new Padding(0);
             flowLayoutPanel1.Name = "flowLayoutPanel1";
-            flowLayoutPanel1.Size = new Size(400, 34);
+            flowLayoutPanel1.Size = new Size(542, 40);
             flowLayoutPanel1.TabIndex = 5;
             // 
             // lblDateTime
@@ -116,7 +115,7 @@ namespace SuchByte.MacroDeck.GUI.CustomControls.Notifications
             lblDateTime.AutoSize = true;
             lblDateTime.Font = new Font("Tahoma", 9F);
             lblDateTime.ForeColor = Color.Silver;
-            lblDateTime.Location = new Point(398, 11);
+            lblDateTime.Location = new Point(398, 28);
             lblDateTime.Name = "lblDateTime";
             lblDateTime.Size = new Size(191, 22);
             lblDateTime.TabIndex = 6;
@@ -154,7 +153,7 @@ namespace SuchByte.MacroDeck.GUI.CustomControls.Notifications
             ForeColor = Color.White;
             MinimumSize = new Size(520, 0);
             Name = "NotificationItem";
-            Size = new Size(650, 135);
+            Size = new Size(650, 446);
             Load += NotificationItem_Load;
             ((ISupportInitialize)pluginIcon).EndInit();
             flowLayoutPanel1.ResumeLayout(false);

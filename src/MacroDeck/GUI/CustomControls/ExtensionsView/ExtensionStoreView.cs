@@ -102,6 +102,10 @@ public partial class ExtensionStoreView : UserControl
                 .ToList();
             extensionsGrid.SetCards(cards);
         }
+        catch (OperationCanceledException)
+        {
+            // 换页/切筛选/关闭视图时我们会主动 Cancel 上一次请求，属于正常流程，不当错误处理
+        }
         catch (Exception ex)
         {
             Logger.Error(ex, "从扩展商店加载扩展时发生错误");
