@@ -68,7 +68,7 @@ namespace SuchByte.MacroDeck.GUI
             // label2
             // 
             label2.AutoSize = true;
-            label2.Font = new Font("Segoe UI Semibold", 12F, FontStyle.Bold);
+            label2.Font = new Font("Tahoma", 12F, FontStyle.Bold);
             label2.ForeColor = Color.White;
             label2.Location = new Point(270, 33);
             label2.Name = "label2";
