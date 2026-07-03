@@ -59,20 +59,22 @@ namespace SuchByte.MacroDeck.GUI.CustomControls.ExtensionStoreDownloader
             // 
             // lblPackageName
             // 
+            lblPackageName.AutoEllipsis = true;
             lblPackageName.Font = new Font("Tahoma", 11.25F, FontStyle.Bold);
             lblPackageName.ForeColor = Color.White;
             lblPackageName.Location = new Point(73, 10);
             lblPackageName.Name = "lblPackageName";
-            lblPackageName.Size = new Size(474, 22);
+            lblPackageName.Size = new Size(474, 26);
             lblPackageName.TabIndex = 1;
             // 
             // lblStatus
             // 
+            lblStatus.AutoEllipsis = true;
             lblStatus.Font = new Font("Tahoma", 9F);
             lblStatus.ForeColor = Color.White;
             lblStatus.Location = new Point(73, 45);
             lblStatus.Name = "lblStatus";
-            lblStatus.Size = new Size(262, 22);
+            lblStatus.Size = new Size(262, 26);
             lblStatus.TabIndex = 2;
             lblStatus.TextAlign = ContentAlignment.MiddleLeft;
             // 
@@ -114,8 +116,9 @@ namespace SuchByte.MacroDeck.GUI.CustomControls.ExtensionStoreDownloader
             // 
             // ExtensionStoreDownloaderItem
             // 
-            AutoScaleDimensions = new SizeF(10F, 22F);
-            AutoScaleMode = AutoScaleMode.Font;
+            // 关掉 AutoScaleMode.Font：Item 尺寸固定 555×83，字体族变化时按 (10F,22F) 基线
+            // 缩放坐标会让 btnAbort / progressBar 跑出边界
+            AutoScaleMode = AutoScaleMode.None;
             BackColor = Color.FromArgb(65, 65, 65);
             Controls.Add(btnAbort);
             Controls.Add(progressBar);
