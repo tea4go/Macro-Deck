@@ -55,15 +55,19 @@ namespace SuchByte.MacroDeck.GUI.CustomControls.ExtensionsView
             txtSearch.Location = new Point(10, 10);
             txtSearch.Margin = new Padding(0, 0, 0, 0);
             txtSearch.MaxCharacters = 32767;
+            // 目标高度 32：给上下各 6px Padding，Dock=Fill 的内部 textBox1 会被撑到中间；
+            // MinimumSize 保底，避免小字体下 UpdateControlHeight 计算出的高度低于 32
+            txtSearch.MinimumSize = new Size(0, 32);
             txtSearch.Multiline = false;
             txtSearch.Name = "txtSearch";
+            txtSearch.Padding = new Padding(0, 6, 0, 6);
             txtSearch.PasswordChar = false;
             txtSearch.PlaceHolderColor = Color.Gray;
             txtSearch.PlaceHolderText = "Search installed extensions…";
             txtSearch.ReadOnly = false;
             txtSearch.ScrollBars = ScrollBars.None;
             txtSearch.SelectionStart = 0;
-            txtSearch.Size = new Size(1113, 23);
+            txtSearch.Size = new Size(1113, 32);
             txtSearch.TabIndex = 0;
             txtSearch.TextAlignment = HorizontalAlignment.Left;
             txtSearch.TextChanged += TxtSearch_TextChanged;

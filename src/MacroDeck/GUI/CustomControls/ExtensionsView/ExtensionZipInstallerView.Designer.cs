@@ -70,7 +70,7 @@ namespace SuchByte.MacroDeck.GUI.CustomControls.ExtensionsView
             // label1
             // 
             label1.AutoSize = true;
-            label1.Font = new Font("Segoe UI", 9F);
+            label1.Font = new Font("Tahoma", 9.75F);
             label1.ForeColor = Color.White;
             label1.Location = new Point(11, 151);
             label1.Margin = new Padding(6);
@@ -83,7 +83,7 @@ namespace SuchByte.MacroDeck.GUI.CustomControls.ExtensionsView
             // lblPackageId
             // 
             lblPackageId.AutoSize = true;
-            lblPackageId.Font = new Font("Segoe UI", 9F);
+            lblPackageId.Font = new Font("Tahoma", 9.75F);
             lblPackageId.ForeColor = Color.White;
             lblPackageId.Location = new Point(11, 107);
             lblPackageId.Margin = new Padding(6);
@@ -96,7 +96,7 @@ namespace SuchByte.MacroDeck.GUI.CustomControls.ExtensionsView
             // lblZipPath
             // 
             lblZipPath.AutoSize = true;
-            lblZipPath.Font = new Font("Segoe UI", 9F);
+            lblZipPath.Font = new Font("Tahoma", 9.75F);
             lblZipPath.ForeColor = Color.White;
             lblZipPath.Location = new Point(11, 59);
             lblZipPath.Margin = new Padding(6);
@@ -261,7 +261,7 @@ namespace SuchByte.MacroDeck.GUI.CustomControls.ExtensionsView
             Controls.Add(txtPackageId);
             Controls.Add(txtZipPath);
             Controls.Add(btnSelectFile);
-            Font = new Font("Segoe UI", 8.25F);
+            Font = new Font("Tahoma", 9F);
             Name = "ExtensionZipInstallerView";
             Padding = new Padding(3);
             Size = new Size(777, 428);
