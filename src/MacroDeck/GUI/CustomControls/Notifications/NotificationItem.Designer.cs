@@ -78,9 +78,10 @@ namespace SuchByte.MacroDeck.GUI.CustomControls.Notifications
             // lblMessage
             // 
             lblMessage.Anchor = AnchorStyles.None;
+            lblMessage.AutoSize = true;
             lblMessage.Font = new Font("Tahoma", 9.75F);
-            lblMessage.Location = new Point(0, 0);
-            lblMessage.Margin = new Padding(0);
+            lblMessage.Location = new Point(9, 9);
+            lblMessage.Margin = new Padding(9);
             lblMessage.MaximumSize = new Size(400, 0);
             lblMessage.MinimumSize = new Size(400, 0);
             lblMessage.Name = "lblMessage";
@@ -90,7 +91,7 @@ namespace SuchByte.MacroDeck.GUI.CustomControls.Notifications
             // additionalControls
             // 
             additionalControls.AutoSize = true;
-            additionalControls.Location = new Point(0, 34);
+            additionalControls.Location = new Point(0, 52);
             additionalControls.Margin = new Padding(0, 10, 0, 0);
             additionalControls.MaximumSize = new Size(400, 0);
             additionalControls.MinimumSize = new Size(400, 0);
@@ -107,15 +108,16 @@ namespace SuchByte.MacroDeck.GUI.CustomControls.Notifications
             flowLayoutPanel1.Location = new Point(96, 104);
             flowLayoutPanel1.Margin = new Padding(0);
             flowLayoutPanel1.Name = "flowLayoutPanel1";
-            flowLayoutPanel1.Size = new Size(542, 40);
+            flowLayoutPanel1.Size = new Size(542, 52);
             flowLayoutPanel1.TabIndex = 5;
             // 
             // lblDateTime
             // 
+            lblDateTime.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             lblDateTime.AutoSize = true;
             lblDateTime.Font = new Font("Tahoma", 9F);
             lblDateTime.ForeColor = Color.Silver;
-            lblDateTime.Location = new Point(398, 28);
+            lblDateTime.Location = new Point(319, 28);
             lblDateTime.Name = "lblDateTime";
             lblDateTime.Size = new Size(191, 22);
             lblDateTime.TabIndex = 6;
@@ -130,7 +132,7 @@ namespace SuchByte.MacroDeck.GUI.CustomControls.Notifications
             btnRemove.Cursor = Cursors.Hand;
             btnRemove.HoverImage = Resources.Delete_Hover;
             btnRemove.Image = Resources.Delete_Normal;
-            btnRemove.Location = new Point(608, 24);
+            btnRemove.Location = new Point(478, 24);
             btnRemove.Name = "btnRemove";
             btnRemove.Size = new Size(30, 30);
             btnRemove.TabIndex = 7;
@@ -151,9 +153,12 @@ namespace SuchByte.MacroDeck.GUI.CustomControls.Notifications
             Controls.Add(pluginIcon);
             Font = new Font("Tahoma", 9F);
             ForeColor = Color.White;
+            // 宽度封顶，防止内部 flowLayoutPanel1 / btnRemove 的绝对坐标把 AutoSize 撑到超过外层
+            // 通知列表的可视宽度，导致 notificationList 同时出现横向 + 纵向两条滚动条
+            MaximumSize = new Size(520, 0);
             MinimumSize = new Size(520, 0);
             Name = "NotificationItem";
-            Size = new Size(650, 446);
+            Size = new Size(520, 169);
             Load += NotificationItem_Load;
             ((ISupportInitialize)pluginIcon).EndInit();
             flowLayoutPanel1.ResumeLayout(false);
