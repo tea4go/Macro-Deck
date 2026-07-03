@@ -9,12 +9,12 @@ namespace SuchByte.MacroDeck.InternalPlugins.DevicePlugin.Views
 {
     partial class SetBrightnessActionConfigView
     {
-        /// <summary> 
+        /// <summary>
         /// Erforderliche Designervariable.
         /// </summary>
         private IContainer components = null;
 
-        /// <summary> 
+        /// <summary>
         /// Verwendete Ressourcen bereinigen.
         /// </summary>
         /// <param name="disposing">True, wenn verwaltete Ressourcen gelöscht werden sollen; andernfalls False.</param>
@@ -29,8 +29,8 @@ namespace SuchByte.MacroDeck.InternalPlugins.DevicePlugin.Views
 
         #region Vom Komponenten-Designer generierter Code
 
-        /// <summary> 
-        /// Erforderliche Methode für die Designerunterstützung. 
+        /// <summary>
+        /// Erforderliche Methode für die Designerunterstützung.
         /// Der Inhalt der Methode darf nicht mit dem Code-Editor geändert werden.
         /// </summary>
         private void InitializeComponent()
@@ -43,84 +43,93 @@ namespace SuchByte.MacroDeck.InternalPlugins.DevicePlugin.Views
             this.brightness = new TrackBar();
             ((ISupportInitialize)(this.brightness)).BeginInit();
             this.SuspendLayout();
-            // 
-            // radioFixedDevice
-            // 
-            this.radioFixedDevice.AutoSize = true;
-            this.radioFixedDevice.Font = new Font("Tahoma", 11.25F, FontStyle.Regular, GraphicsUnit.Point);
-            this.radioFixedDevice.Location = new Point(484, 185);
-            this.radioFixedDevice.Name = "radioFixedDevice";
-            this.radioFixedDevice.Size = new Size(14, 13);
-            this.radioFixedDevice.TabIndex = 11;
-            this.radioFixedDevice.UseVisualStyleBackColor = true;
-            // 
-            // radioCurrentDevice
-            // 
-            this.radioCurrentDevice.Checked = true;
-            this.radioCurrentDevice.Font = new Font("Tahoma", 11.25F, FontStyle.Regular, GraphicsUnit.Point);
-            this.radioCurrentDevice.Location = new Point(271, 176);
-            this.radioCurrentDevice.Name = "radioCurrentDevice";
-            this.radioCurrentDevice.Size = new Size(207, 30);
-            this.radioCurrentDevice.TabIndex = 10;
-            this.radioCurrentDevice.TabStop = true;
-            this.radioCurrentDevice.Text = "Where executed";
-            this.radioCurrentDevice.UseVisualStyleBackColor = true;
-            // 
-            // lblBrightness
-            // 
-            this.lblBrightness.Anchor = AnchorStyles.None;
-            this.lblBrightness.Font = new Font("Tahoma", 11.25F, FontStyle.Regular, GraphicsUnit.Point);
-            this.lblBrightness.Location = new Point(153, 218);
-            this.lblBrightness.Name = "lblBrightness";
-            this.lblBrightness.Size = new Size(112, 30);
-            this.lblBrightness.TabIndex = 9;
-            this.lblBrightness.Text = "Brightness";
-            this.lblBrightness.TextAlign = ContentAlignment.MiddleLeft;
-            // 
+            //
             // lblDevice
-            // 
-            this.lblDevice.Anchor = AnchorStyles.None;
+            //
+            this.lblDevice.AutoSize = false;
             this.lblDevice.Font = new Font("Tahoma", 11.25F, FontStyle.Regular, GraphicsUnit.Point);
-            this.lblDevice.Location = new Point(153, 176);
+            this.lblDevice.Location = new Point(20, 22);
             this.lblDevice.Name = "lblDevice";
-            this.lblDevice.Size = new Size(112, 30);
+            this.lblDevice.Size = new Size(100, 30);
             this.lblDevice.TabIndex = 8;
             this.lblDevice.Text = "Device";
             this.lblDevice.TextAlign = ContentAlignment.MiddleLeft;
-            // 
+            //
+            // radioCurrentDevice
+            //
+            // 关闭 AutoSize：文本 radio 和纯圆点 radio 若都 AutoSize，高度不同(约 25 vs 13)
+            // 会让两个 radio 圆点的垂直中心线错位。固定 Height=30 后 WinForms 会把圆点/文本
+            // 垂直居中在同一行高里，视觉上齐平
+            this.radioCurrentDevice.AutoSize = false;
+            this.radioCurrentDevice.Checked = true;
+            this.radioCurrentDevice.Font = new Font("Tahoma", 11.25F, FontStyle.Regular, GraphicsUnit.Point);
+            this.radioCurrentDevice.Location = new Point(140, 22);
+            this.radioCurrentDevice.Name = "radioCurrentDevice";
+            this.radioCurrentDevice.Size = new Size(210, 30);
+            this.radioCurrentDevice.TabIndex = 10;
+            this.radioCurrentDevice.TabStop = true;
+            this.radioCurrentDevice.Text = "Where executed";
+            this.radioCurrentDevice.TextAlign = ContentAlignment.MiddleLeft;
+            this.radioCurrentDevice.UseVisualStyleBackColor = true;
+            //
+            // radioFixedDevice
+            //
+            this.radioFixedDevice.AutoSize = false;
+            this.radioFixedDevice.Font = new Font("Tahoma", 11.25F, FontStyle.Regular, GraphicsUnit.Point);
+            this.radioFixedDevice.Location = new Point(360, 22);
+            this.radioFixedDevice.Name = "radioFixedDevice";
+            this.radioFixedDevice.Size = new Size(20, 30);
+            this.radioFixedDevice.TabIndex = 11;
+            this.radioFixedDevice.TextAlign = ContentAlignment.MiddleLeft;
+            this.radioFixedDevice.UseVisualStyleBackColor = true;
+            //
             // devicesList
-            // 
-            this.devicesList.Anchor = AnchorStyles.None;
+            //
+            this.devicesList.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             this.devicesList.BackColor = Color.FromArgb(65, 65, 65);
             this.devicesList.Cursor = Cursors.Hand;
             this.devicesList.DropDownStyle = ComboBoxStyle.DropDownList;
             this.devicesList.Enabled = false;
             this.devicesList.Font = new Font("Tahoma", 11.25F, FontStyle.Regular, GraphicsUnit.Point);
             this.devicesList.Icon = null;
-            this.devicesList.Location = new Point(504, 176);
+            this.devicesList.Location = new Point(400, 20);
             this.devicesList.Name = "devicesList";
             this.devicesList.Padding = new Padding(8, 2, 8, 2);
             this.devicesList.SelectedIndex = -1;
             this.devicesList.SelectedItem = null;
-            this.devicesList.Size = new Size(199, 30);
+            this.devicesList.Size = new Size(437, 34);
             this.devicesList.TabIndex = 6;
             this.devicesList.SelectedIndexChanged += new EventHandler(this.DevicesList_SelectedIndexChanged);
-            // 
+            //
+            // lblBrightness
+            //
+            this.lblBrightness.AutoSize = false;
+            this.lblBrightness.Font = new Font("Tahoma", 11.25F, FontStyle.Regular, GraphicsUnit.Point);
+            // Y=77 与 brightness TrackBar (Y=70, Height=45, 中心 y≈92) 中心对齐
+            this.lblBrightness.Location = new Point(20, 77);
+            this.lblBrightness.Name = "lblBrightness";
+            this.lblBrightness.Size = new Size(100, 30);
+            this.lblBrightness.TabIndex = 9;
+            this.lblBrightness.Text = "Brightness";
+            this.lblBrightness.TextAlign = ContentAlignment.MiddleLeft;
+            //
             // brightness
-            // 
-            this.brightness.Location = new Point(271, 225);
+            //
+            this.brightness.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+            this.brightness.Location = new Point(140, 70);
             this.brightness.Minimum = 1;
             this.brightness.Name = "brightness";
-            this.brightness.Size = new Size(188, 45);
+            this.brightness.Size = new Size(697, 45);
             this.brightness.TabIndex = 12;
             this.brightness.TickStyle = TickStyle.None;
             this.brightness.Value = 10;
             this.brightness.Scroll += new EventHandler(this.Brightness_Scroll);
-            // 
+            //
             // SetBrightnessActionConfigView
-            // 
-            this.AutoScaleDimensions = new SizeF(10F, 23F);
-            this.AutoScaleMode = AutoScaleMode.Font;
+            //
+            // 关掉 AutoScaleMode.Font：字体族/字号变化时 WinForms 按字体基线(10, 23)比例
+            // 缩放所有绝对坐标，会把控件位置整体挤压漂移。改成 None 后坐标固定
+            this.AutoScaleMode = AutoScaleMode.None;
             this.Controls.Add(this.brightness);
             this.Controls.Add(this.radioFixedDevice);
             this.Controls.Add(this.radioCurrentDevice);
