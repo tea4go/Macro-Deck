@@ -6,12 +6,12 @@ namespace SuchByte.MacroDeck.InternalPlugins.Variables.Views
 {
     partial class SaveVariableToFileActionConfigView
     {
-        /// <summary> 
+        /// <summary>
         /// Erforderliche Designervariable.
         /// </summary>
         private IContainer components = null;
 
-        /// <summary> 
+        /// <summary>
         /// Verwendete Ressourcen bereinigen.
         /// </summary>
         /// <param name="disposing">True, wenn verwaltete Ressourcen gelöscht werden sollen; andernfalls False.</param>
@@ -26,8 +26,8 @@ namespace SuchByte.MacroDeck.InternalPlugins.Variables.Views
 
         #region Vom Komponenten-Designer generierter Code
 
-        /// <summary> 
-        /// Erforderliche Methode für die Designerunterstützung. 
+        /// <summary>
+        /// Erforderliche Methode für die Designerunterstützung.
         /// Der Inhalt der Methode darf nicht mit dem Code-Editor geändert werden.
         /// </summary>
         private void InitializeComponent()
@@ -40,15 +40,66 @@ namespace SuchByte.MacroDeck.InternalPlugins.Variables.Views
             this.pictureBox1 = new PictureBox();
             ((ISupportInitialize)(this.pictureBox1)).BeginInit();
             this.SuspendLayout();
-            // 
+            //
+            // lblVariable
+            //
+            this.lblVariable.AutoSize = false;
+            this.lblVariable.Font = new Font("Tahoma", 11.25F, FontStyle.Regular, GraphicsUnit.Point);
+            this.lblVariable.Location = new Point(20, 22);
+            this.lblVariable.Name = "lblVariable";
+            this.lblVariable.Size = new Size(100, 30);
+            this.lblVariable.TabIndex = 3;
+            this.lblVariable.Text = "Variable";
+            this.lblVariable.TextAlign = ContentAlignment.MiddleLeft;
+            //
+            // variable
+            //
+            this.variable.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+            this.variable.BackColor = Color.FromArgb(65, 65, 65);
+            this.variable.Cursor = Cursors.Hand;
+            this.variable.DropDownStyle = ComboBoxStyle.DropDownList;
+            this.variable.Font = new Font("Tahoma", 9F, FontStyle.Regular, GraphicsUnit.Point);
+            this.variable.Icon = null;
+            this.variable.Location = new Point(140, 20);
+            this.variable.Name = "variable";
+            this.variable.Padding = new Padding(8, 2, 8, 2);
+            this.variable.SelectedIndex = -1;
+            this.variable.SelectedItem = null;
+            this.variable.Size = new Size(697, 34);
+            this.variable.TabIndex = 1;
+            //
+            // pictureBox1
+            //
+            // 向下箭头图标 —— 表意"变量流向路径文件"。Anchor=Top 让它随宿主宽度变化时保持相对
+            // 水平居中位置。X 起点按 857 view 宽度算：(857-48)/2 ≈ 404
+            this.pictureBox1.Anchor = AnchorStyles.Top;
+            this.pictureBox1.BackgroundImage = Resources.Arrow_Down_Hover;
+            this.pictureBox1.BackgroundImageLayout = ImageLayout.Center;
+            this.pictureBox1.Location = new Point(404, 62);
+            this.pictureBox1.Name = "pictureBox1";
+            this.pictureBox1.Size = new Size(48, 45);
+            this.pictureBox1.TabIndex = 11;
+            this.pictureBox1.TabStop = false;
+            //
+            // lblPath
+            //
+            this.lblPath.AutoSize = false;
+            this.lblPath.Font = new Font("Tahoma", 11.25F, FontStyle.Regular, GraphicsUnit.Point);
+            this.lblPath.Location = new Point(20, 115);
+            this.lblPath.Name = "lblPath";
+            this.lblPath.Size = new Size(100, 30);
+            this.lblPath.TabIndex = 4;
+            this.lblPath.Text = "Path";
+            this.lblPath.TextAlign = ContentAlignment.MiddleLeft;
+            //
             // path
-            // 
-            this.path.Anchor = AnchorStyles.None;
+            //
+            this.path.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             this.path.BackColor = Color.FromArgb(65, 65, 65);
             this.path.Cursor = Cursors.Hand;
             this.path.Font = new Font("Tahoma", 9F, FontStyle.Regular, GraphicsUnit.Point);
             this.path.Icon = null;
-            this.path.Location = new Point(236, 241);
+            this.path.Location = new Point(140, 113);
             this.path.MaxCharacters = 32767;
             this.path.Multiline = false;
             this.path.Name = "path";
@@ -59,29 +110,13 @@ namespace SuchByte.MacroDeck.InternalPlugins.Variables.Views
             this.path.ReadOnly = false;
             this.path.ScrollBars = ScrollBars.None;
             this.path.SelectionStart = 0;
-            this.path.Size = new Size(488, 25);
+            this.path.Size = new Size(655, 34);
             this.path.TabIndex = 0;
             this.path.TextAlignment = HorizontalAlignment.Left;
-            // 
-            // variable
-            // 
-            this.variable.Anchor = AnchorStyles.None;
-            this.variable.BackColor = Color.FromArgb(65, 65, 65);
-            this.variable.Cursor = Cursors.Hand;
-            this.variable.DropDownStyle = ComboBoxStyle.DropDownList;
-            this.variable.Font = new Font("Tahoma", 9F, FontStyle.Regular, GraphicsUnit.Point);
-            this.variable.Icon = null;
-            this.variable.Location = new Point(236, 158);
-            this.variable.Name = "variable";
-            this.variable.Padding = new Padding(8, 2, 8, 2);
-            this.variable.SelectedIndex = -1;
-            this.variable.SelectedItem = null;
-            this.variable.Size = new Size(332, 26);
-            this.variable.TabIndex = 1;
-            // 
+            //
             // btnChoosePath
-            // 
-            this.btnChoosePath.Anchor = AnchorStyles.None;
+            //
+            this.btnChoosePath.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             this.btnChoosePath.BorderRadius = 8;
             this.btnChoosePath.Cursor = Cursors.Hand;
             this.btnChoosePath.FlatAppearance.BorderSize = 0;
@@ -90,53 +125,21 @@ namespace SuchByte.MacroDeck.InternalPlugins.Variables.Views
             this.btnChoosePath.ForeColor = Color.White;
             this.btnChoosePath.HoverColor = Color.Empty;
             this.btnChoosePath.Icon = null;
-            this.btnChoosePath.Location = new Point(730, 241);
+            this.btnChoosePath.Location = new Point(802, 113);
             this.btnChoosePath.Name = "btnChoosePath";
             this.btnChoosePath.Progress = 0;
             this.btnChoosePath.ProgressColor = Color.FromArgb(0, 103, 205);
-            this.btnChoosePath.Size = new Size(32, 25);
+            this.btnChoosePath.Size = new Size(35, 34);
             this.btnChoosePath.TabIndex = 2;
             this.btnChoosePath.Text = "...";
             this.btnChoosePath.UseVisualStyleBackColor = true;
             this.btnChoosePath.UseWindowsAccentColor = true;
             this.btnChoosePath.Click += new EventHandler(this.BtnChoosePath_Click);
-            // 
-            // lblVariable
-            // 
-            this.lblVariable.Anchor = AnchorStyles.None;
-            this.lblVariable.Font = new Font("Tahoma", 11.25F, FontStyle.Regular, GraphicsUnit.Point);
-            this.lblVariable.Location = new Point(95, 158);
-            this.lblVariable.Name = "lblVariable";
-            this.lblVariable.Size = new Size(135, 26);
-            this.lblVariable.TabIndex = 3;
-            this.lblVariable.Text = "Variable";
-            this.lblVariable.TextAlign = ContentAlignment.MiddleLeft;
-            // 
-            // lblPath
-            // 
-            this.lblPath.Anchor = AnchorStyles.None;
-            this.lblPath.Font = new Font("Tahoma", 11.25F, FontStyle.Regular, GraphicsUnit.Point);
-            this.lblPath.Location = new Point(95, 241);
-            this.lblPath.Name = "lblPath";
-            this.lblPath.Size = new Size(135, 25);
-            this.lblPath.TabIndex = 4;
-            this.lblPath.Text = "Path";
-            this.lblPath.TextAlign = ContentAlignment.MiddleLeft;
-            // 
-            // pictureBox1
-            // 
-            this.pictureBox1.BackgroundImage = Resources.Arrow_Down_Hover;
-            this.pictureBox1.BackgroundImageLayout = ImageLayout.Center;
-            this.pictureBox1.Location = new Point(404, 190);
-            this.pictureBox1.Name = "pictureBox1";
-            this.pictureBox1.Size = new Size(48, 45);
-            this.pictureBox1.TabIndex = 11;
-            this.pictureBox1.TabStop = false;
-            // 
+            //
             // SaveVariableToFileActionConfigView
-            // 
-            this.AutoScaleDimensions = new SizeF(96F, 96F);
-            this.AutoScaleMode = AutoScaleMode.Dpi;
+            //
+            // 关掉 AutoScaleMode：坐标全部按顶部布局固定，无字体/dpi 二次缩放
+            this.AutoScaleMode = AutoScaleMode.None;
             this.Controls.Add(this.pictureBox1);
             this.Controls.Add(this.lblPath);
             this.Controls.Add(this.lblVariable);
