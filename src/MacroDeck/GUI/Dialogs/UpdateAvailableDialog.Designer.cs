@@ -119,8 +119,10 @@
             // 
             // UpdateAvailableDialog
             // 
-            AutoScaleDimensions = new SizeF(11F, 24F);
-            AutoScaleMode = AutoScaleMode.Font;
+            // 关掉 AutoScaleMode.Font：字体族变化时按 (11F,24F) 基线缩放坐标会引起位置偏移；
+            // LayoutHelper.AdjustAllLabelHeights + AdjustFormToFitControls 已在 OnLoad 里处理
+            // Label 高度自适应和窗体尺寸扩展，坐标本身保持固定即可
+            AutoScaleMode = AutoScaleMode.None;
             ClientSize = new Size(624, 330);
             Controls.Add(lblShowChangeNotes);
             Controls.Add(lblInstalledVersion);
