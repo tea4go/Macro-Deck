@@ -289,6 +289,7 @@
     "TrimBlankLines": "Lege regels bijsnijden",
     "Extensions": "Extensie",
     "InstallFromFile": "Installeer vanaf bestand",
+    "InstallFromZipWarning": "Waarschuwing: installeer alleen plug-ins uit vertrouwde bronnen. Het installeren van niet-vertrouwde en/of niet-geteste plug-ins kan schadelijk zijn voor uw apparaat!",
     "AllExtensionsUpToDate": "Alle extensies zijn up-to-date",
     "UpdateAll": "Alles updaten",
     "UpdateAvailable": "Nieuwe update verkrijgbaar",

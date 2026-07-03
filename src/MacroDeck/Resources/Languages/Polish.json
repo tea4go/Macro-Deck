@@ -289,6 +289,7 @@
   "TrimBlankLines": "Przytnij puste wiersze",
   "Extensions": "Rozszerzenia",
   "InstallFromFile": "Zainstaluj z pliku",
+  "InstallFromZipWarning": "Ostrzeżenie: instaluj tylko wtyczki z zaufanych źródeł. Instalacja niezaufanych i/lub nieprzetestowanych wtyczek może być szkodliwa dla urządzenia!",
   "AllExtensionsUpToDate": "Wszystkie rozszerzenia są aktualne",
   "UpdateAll": "Zaktualizuj wszystko",
   "UpdateAvailable": "Dostępna aktualizacja",

@@ -364,6 +364,7 @@ public class Strings
     public string TrimBlankLines = "Trim blank lines";
     public string Extensions = "Extensions";
     public string InstallFromFile = "Install from file";
+    public string InstallFromZipWarning = "Warning: You should only install plugins from trusted sources. Installing untrusted and/or untested plugins can be harmful to your device!";
     public string AllExtensionsUpToDate = "All extensions are up-to-date";
     public string UpdateAll = "Update all";
     public string UpdateAvailable = "Update available";

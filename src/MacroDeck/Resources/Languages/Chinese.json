@@ -289,6 +289,7 @@
     "TrimBlankLines": "忽略空白行",
     "Extensions": "扩展",
     "InstallFromFile": "从文件安装",
+    "InstallFromZipWarning": "警告：请仅安装来自可信来源的插件。安装未经验证或未经测试的插件可能会对您的设备造成损害！",
     "AllExtensionsUpToDate": "所有扩展都已最新",
     "UpdateAll": "更新全部",
     "UpdateAvailable": "更新完成",

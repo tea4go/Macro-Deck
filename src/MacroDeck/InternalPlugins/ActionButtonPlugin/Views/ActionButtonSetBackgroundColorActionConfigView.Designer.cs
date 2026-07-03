@@ -36,67 +36,67 @@ namespace SuchByte.MacroDeck.InternalPlugins.ActionButtonPlugin.Views
         /// </summary>
         private void InitializeComponent()
         {
-            this.btnChangeColor = new RoundedButton();
-            this.radioFixed = new TabRadioButton();
-            this.radioRandom = new TabRadioButton();
-            ((ISupportInitialize)(this.btnChangeColor)).BeginInit();
-            this.SuspendLayout();
+            btnChangeColor = new RoundedButton();
+            radioFixed = new TabRadioButton();
+            radioRandom = new TabRadioButton();
+            ((ISupportInitialize)btnChangeColor).BeginInit();
+            SuspendLayout();
             // 
             // btnChangeColor
             // 
-            this.btnChangeColor.BackColor = Color.FromArgb(35, 35, 35);
-            this.btnChangeColor.BackgroundImage = Resources.Palette;
-            this.btnChangeColor.BackgroundImageLayout = ImageLayout.Center;
-            this.btnChangeColor.Column = 0;
-            this.btnChangeColor.Cursor = Cursors.Hand;
-            this.btnChangeColor.ForegroundImage = null;
-            this.btnChangeColor.Location = new Point(378, 191);
-            this.btnChangeColor.Name = "btnChangeColor";
-            this.btnChangeColor.Radius = 40;
-            this.btnChangeColor.Row = 0;
-            this.btnChangeColor.ShowGIFIndicator = false;
-            this.btnChangeColor.ShowKeyboardHotkeyIndicator = false;
-            this.btnChangeColor.Size = new Size(100, 100);
-            this.btnChangeColor.SizeMode = PictureBoxSizeMode.StretchImage;
-            this.btnChangeColor.TabIndex = 0;
-            this.btnChangeColor.TabStop = false;
-            this.btnChangeColor.Click += new EventHandler(this.BtnChangeColor_Click);
+            btnChangeColor.BackColor = Color.FromArgb(35, 35, 35);
+            btnChangeColor.BackgroundImage = Resources.Palette;
+            btnChangeColor.BackgroundImageLayout = ImageLayout.Center;
+            btnChangeColor.Column = 0;
+            btnChangeColor.Cursor = Cursors.Hand;
+            btnChangeColor.ForegroundImage = null;
+            btnChangeColor.Location = new Point(378, 191);
+            btnChangeColor.Name = "btnChangeColor";
+            btnChangeColor.Radius = 40;
+            btnChangeColor.Row = 0;
+            btnChangeColor.ShowGIFIndicator = false;
+            btnChangeColor.ShowKeyboardHotkeyIndicator = false;
+            btnChangeColor.Size = new Size(100, 100);
+            btnChangeColor.SizeMode = PictureBoxSizeMode.StretchImage;
+            btnChangeColor.TabIndex = 0;
+            btnChangeColor.TabStop = false;
+            btnChangeColor.Click += BtnChangeColor_Click;
             // 
             // radioFixed
             // 
-            this.radioFixed.Checked = true;
-            this.radioFixed.Cursor = Cursors.Hand;
-            this.radioFixed.Location = new Point(258, 134);
-            this.radioFixed.Name = "radioFixed";
-            this.radioFixed.Size = new Size(167, 30);
-            this.radioFixed.TabIndex = 1;
-            this.radioFixed.TabStop = true;
-            this.radioFixed.Text = "Fixed";
-            this.radioFixed.UseVisualStyleBackColor = true;
-            this.radioFixed.CheckedChanged += new EventHandler(this.RadioFixed_CheckedChanged);
+            radioFixed.Checked = true;
+            radioFixed.Cursor = Cursors.Hand;
+            radioFixed.Location = new Point(258, 119);
+            radioFixed.Name = "radioFixed";
+            radioFixed.Size = new Size(167, 44);
+            radioFixed.TabIndex = 1;
+            radioFixed.TabStop = true;
+            radioFixed.Text = "Fixed";
+            radioFixed.UseVisualStyleBackColor = true;
+            radioFixed.CheckedChanged += RadioFixed_CheckedChanged;
             // 
             // radioRandom
             // 
-            this.radioRandom.Cursor = Cursors.Hand;
-            this.radioRandom.Location = new Point(431, 134);
-            this.radioRandom.Name = "radioRandom";
-            this.radioRandom.Size = new Size(167, 30);
-            this.radioRandom.TabIndex = 2;
-            this.radioRandom.Text = "Random";
-            this.radioRandom.UseVisualStyleBackColor = true;
-            this.radioRandom.CheckedChanged += new EventHandler(this.RadioRandom_CheckedChanged);
+            radioRandom.Cursor = Cursors.Hand;
+            radioRandom.Location = new Point(431, 119);
+            radioRandom.Name = "radioRandom";
+            radioRandom.Size = new Size(167, 44);
+            radioRandom.TabIndex = 2;
+            radioRandom.Text = "Random";
+            radioRandom.UseVisualStyleBackColor = true;
+            radioRandom.CheckedChanged += RadioRandom_CheckedChanged;
             // 
             // ActionButtonSetBackgroundColorActionConfigView
             // 
-            this.AutoScaleDimensions = new SizeF(10F, 23F);
-            this.AutoScaleMode = AutoScaleMode.Font;
-            this.Controls.Add(this.radioRandom);
-            this.Controls.Add(this.radioFixed);
-            this.Controls.Add(this.btnChangeColor);
-            this.Name = "ActionButtonSetBackgroundColorActionConfigView";
-            this.Load += new EventHandler(this.ActionButtonSetBackgroundColorActionConfigView_Load);
-            ((ISupportInitialize)(this.btnChangeColor)).EndInit();
-            this.ResumeLayout(false);
+            AutoScaleDimensions = new SizeF(16F, 35F);
+            AutoScaleMode = AutoScaleMode.Font;
+            Controls.Add(radioRandom);
+            Controls.Add(radioFixed);
+            Controls.Add(btnChangeColor);
+            Name = "ActionButtonSetBackgroundColorActionConfigView";
+            Load += ActionButtonSetBackgroundColorActionConfigView_Load;
+            ((ISupportInitialize)btnChangeColor).EndInit();
+            ResumeLayout(false);
 
         }
 

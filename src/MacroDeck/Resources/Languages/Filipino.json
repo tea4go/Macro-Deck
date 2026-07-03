@@ -289,6 +289,7 @@
     "TrimBlankLines": "Gupitin ang mga blangkong linya",
     "Extensions": "Mga extension",
     "InstallFromFile": "I-install mula sa file",
+    "InstallFromZipWarning": "Babala: Dapat ka lang mag-install ng mga plugin mula sa mga pinagkakatiwalaang pinagmumulan. Ang pag-install ng mga hindi pinagkakatiwalaan at/o hindi nasubukang plugin ay maaaring makasama sa iyong device!",
     "AllExtensionsUpToDate": "Ang lahat ng mga extension ay napapanahon",
     "UpdateAll": "Update lahat",
     "UpdateAvailable": "Available ang update",

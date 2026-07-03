@@ -289,6 +289,7 @@
   "TrimBlankLines": "‎Recortar líneas en blanco‎",
   "Extensions": "Extensiones",
   "InstallFromFile": "‎Instalar desde archivo‎",
+  "InstallFromZipWarning": "Advertencia: solo debe instalar complementos de fuentes confiables. La instalación de complementos no confiables o no probados puede ser perjudicial para su dispositivo.",
   "AllExtensionsUpToDate": "Todas las extensiones están actualizadas",
   "UpdateAll": "Actualizar todo",
   "UpdateAvailable": "Actualización disponible",

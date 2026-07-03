@@ -289,6 +289,7 @@
   "TrimBlankLines": "空白行のトリミング",
   "Extensions": "拡張機能",
   "InstallFromFile": "ファイルからインストール",
+  "InstallFromZipWarning": "警告：信頼できるソースからのプラグインのみをインストールしてください。信頼できない、またはテストされていないプラグインをインストールすると、デバイスに損害を与える可能性があります！",
   "AllExtensionsUpToDate": "すべての拡張機能は最新です",
   "UpdateAll": "すべてアップデート",
   "UpdateAvailable": "アップデート可能",

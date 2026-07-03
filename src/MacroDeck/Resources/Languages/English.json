@@ -289,6 +289,7 @@
   "TrimBlankLines": "Trim blank lines",
   "Extensions": "Extensions",
   "InstallFromFile": "Install from file",
+  "InstallFromZipWarning": "Warning: You should only install plugins from trusted sources. Installing untrusted and/or untested plugins can be harmful to your device!",
   "AllExtensionsUpToDate": "All extensions are up-to-date",
   "UpdateAll": "Update all",
   "UpdateAvailable": "Update available",

@@ -289,6 +289,7 @@
   "TrimBlankLines": "Couper les lignes vides",
   "Extensions": "Rallonges",
   "InstallFromFile": "Installer à partir du fichier",
+  "InstallFromZipWarning": "Avertissement : vous ne devez installer que des plugins provenant de sources fiables. L'installation de plugins non fiables et/ou non testés peut endommager votre appareil !",
   "AllExtensionsUpToDate": "Toutes les extensions sont à jour",
   "UpdateAll": "Tout mettre à jour",
   "UpdateAvailable": "Mise à jour disponible",

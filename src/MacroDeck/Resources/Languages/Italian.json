@@ -289,6 +289,7 @@
   "TrimBlankLines": "Rimuovi righe vuote",
   "Extensions": "Estensioni",
   "InstallFromFile": "Installa da file",
+  "InstallFromZipWarning": "Attenzione: dovresti installare solo plugin da fonti attendibili. L'installazione di plugin non attendibili e/o non testati può essere dannosa per il tuo dispositivo!",
   "AllExtensionsUpToDate": "Tutte le estensioni sono aggiornate",
   "UpdateAll": "Aggiorna tutto",
   "UpdateAvailable": "Aggiornamenti disponibili",

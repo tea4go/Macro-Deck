@@ -76,7 +76,7 @@ namespace SuchByte.MacroDeck.GUI.CustomControls.ExtensionsView
             label1.Margin = new Padding(6);
             label1.Name = "label1";
             label1.Padding = new Padding(2);
-            label1.Size = new Size(75, 29);
+            label1.Size = new Size(80, 28);
             label1.TabIndex = 2;
             label1.Text = "Author:";
             // 
@@ -89,7 +89,7 @@ namespace SuchByte.MacroDeck.GUI.CustomControls.ExtensionsView
             lblPackageId.Margin = new Padding(6);
             lblPackageId.Name = "lblPackageId";
             lblPackageId.Padding = new Padding(2);
-            lblPackageId.Size = new Size(107, 29);
+            lblPackageId.Size = new Size(122, 28);
             lblPackageId.TabIndex = 1;
             lblPackageId.Text = "Package ID:";
             // 
@@ -102,7 +102,7 @@ namespace SuchByte.MacroDeck.GUI.CustomControls.ExtensionsView
             lblZipPath.Margin = new Padding(6);
             lblZipPath.Name = "lblZipPath";
             lblZipPath.Padding = new Padding(2);
-            lblZipPath.Size = new Size(54, 29);
+            lblZipPath.Size = new Size(61, 28);
             lblZipPath.TabIndex = 8;
             lblZipPath.Text = "Path:";
             // 
@@ -212,7 +212,7 @@ namespace SuchByte.MacroDeck.GUI.CustomControls.ExtensionsView
             btnSelectFile.ForeColor = Color.White;
             btnSelectFile.HoverColor = Color.Empty;
             btnSelectFile.Icon = null;
-            btnSelectFile.Location = new Point(717, 55);
+            btnSelectFile.Location = new Point(717, 53);
             btnSelectFile.Name = "btnSelectFile";
             btnSelectFile.Progress = 0;
             btnSelectFile.ProgressColor = Color.FromArgb(0, 103, 225);

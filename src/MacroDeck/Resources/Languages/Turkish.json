@@ -289,6 +289,7 @@
   "TrimBlankLines": "Boş satırları kırp",
   "Extensions": "Uzantılar",
   "InstallFromFile": "Dosyadan yükle",
+  "InstallFromZipWarning": "Uyarı: Yalnızca güvenilir kaynaklardan eklenti yüklemelisiniz. Güvenilmeyen ve/veya test edilmemiş eklentileri yüklemek cihazınıza zarar verebilir!",
   "AllExtensionsUpToDate": "Tüm uzantılar güncel",
   "UpdateAll": "Tümünü güncelle",
   "UpdateAvailable": "Güncelleme uygun",

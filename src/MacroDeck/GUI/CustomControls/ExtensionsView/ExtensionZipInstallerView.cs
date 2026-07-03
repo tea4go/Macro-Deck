@@ -5,6 +5,7 @@ using SuchByte.MacroDeck.Icons;
 using SuchByte.MacroDeck.Language;
 using SuchByte.MacroDeck.Models;
 using SuchByte.MacroDeck.Plugins;
+using SuchByte.MacroDeck.Utils;
 
 namespace SuchByte.MacroDeck.GUI.CustomControls.ExtensionsView;
 
@@ -25,6 +26,16 @@ public partial class ExtensionZipInstallerView : UserControl
         lblPackageId.Text = LanguageManager.Strings.PackageId;
         lblZipPath.Text = LanguageManager.Strings.Path;
         btnInstall.Text = LanguageManager.Strings.Install;
+        // 覆盖 designer 里写死的英文警告文本，改用本地化字符串
+        roundedTextBox1.PlaceHolderText = LanguageManager.Strings.InstallFromZipWarning;
+    }
+
+    protected override void OnLoad(EventArgs e)
+    {
+        base.OnLoad(e);
+        // 与 ExtensionStoreView / InstalledExtensionsView 保持一致：加载时把整棵控件树的字体
+        // 替换成用户在设置里配置的字体族与字号
+        FontManager.Apply(this);
     }
 
     private void BtnSelectFile_Click(object sender, EventArgs e)

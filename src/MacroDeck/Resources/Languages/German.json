@@ -289,6 +289,7 @@
   "TrimBlankLines": "Leerzeilen abschneiden",
   "Extensions": "Erweiterungen",
   "InstallFromFile": "Aus Datei installieren",
+  "InstallFromZipWarning": "Warnung: Sie sollten nur Plugins aus vertrauenswürdigen Quellen installieren. Die Installation nicht vertrauenswürdiger und/oder ungetesteter Plugins kann Ihrem Gerät schaden!",
   "AllExtensionsUpToDate": "Alle Erweiterungen sind aktuell",
   "UpdateAll": "Alle aktualisieren",
   "UpdateAvailable": "Update verfügbar",

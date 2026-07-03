@@ -30,78 +30,82 @@ namespace SuchByte.MacroDeck.GUI.CustomControls.Settings
         /// </summary>
         private void InitializeComponent()
         {
-            this.lblName = new Label();
-            this.lblAuthor = new Label();
-            this.lblLicense = new LinkLabel();
-            this.lblProjectPage = new LinkLabel();
-            this.SuspendLayout();
+            lblName = new Label();
+            lblAuthor = new Label();
+            lblLicense = new LinkLabel();
+            lblProjectPage = new LinkLabel();
+            SuspendLayout();
             // 
             // lblName
             // 
-            this.lblName.Font = new Font("Tahoma", 11.25F, FontStyle.Bold, GraphicsUnit.Point);
-            this.lblName.Location = new Point(3, 4);
-            this.lblName.Name = "lblName";
-            this.lblName.Size = new Size(338, 22);
-            this.lblName.TabIndex = 0;
-            this.lblName.Text = "Name";
-            this.lblName.UseMnemonic = false;
+            lblName.Font = new Font("Tahoma", 11.25F, FontStyle.Bold);
+            lblName.Location = new Point(6, 4);
+            lblName.Name = "lblName";
+            lblName.Size = new Size(338, 22);
+            lblName.TabIndex = 0;
+            lblName.Text = "Name";
+            lblName.UseMnemonic = false;
             // 
             // lblAuthor
             // 
-            this.lblAuthor.Location = new Point(3, 26);
-            this.lblAuthor.Name = "lblAuthor";
-            this.lblAuthor.Size = new Size(210, 15);
-            this.lblAuthor.TabIndex = 1;
-            this.lblAuthor.Text = "Author";
-            this.lblAuthor.UseMnemonic = false;
+            lblAuthor.AutoSize = true;
+            lblAuthor.Location = new Point(6, 38);
+            lblAuthor.Name = "lblAuthor";
+            lblAuthor.Size = new Size(63, 22);
+            lblAuthor.TabIndex = 1;
+            lblAuthor.Text = "Author";
+            lblAuthor.UseMnemonic = false;
             // 
             // lblLicense
             // 
-            this.lblLicense.ActiveLinkColor = Color.FromArgb(155, 155, 155);
-            this.lblLicense.Font = new Font("Tahoma", 9.75F, FontStyle.Regular, GraphicsUnit.Point);
-            this.lblLicense.LinkColor = Color.FromArgb(155, 155, 155);
-            this.lblLicense.Location = new Point(347, 4);
-            this.lblLicense.Name = "lblLicense";
-            this.lblLicense.Size = new Size(149, 19);
-            this.lblLicense.TabIndex = 2;
-            this.lblLicense.TabStop = true;
-            this.lblLicense.Text = "View license";
-            this.lblLicense.TextAlign = ContentAlignment.MiddleRight;
-            this.lblLicense.UseMnemonic = false;
-            this.lblLicense.VisitedLinkColor = Color.FromArgb(155, 155, 155);
-            this.lblLicense.LinkClicked += new LinkLabelLinkClickedEventHandler(this.LblLicense_LinkClicked);
+            lblLicense.ActiveLinkColor = Color.FromArgb(155, 155, 155);
+            lblLicense.AutoSize = true;
+            lblLicense.Font = new Font("Tahoma", 9.75F);
+            lblLicense.LinkColor = Color.FromArgb(155, 155, 155);
+            lblLicense.Location = new Point(347, 8);
+            lblLicense.Name = "lblLicense";
+            lblLicense.Size = new Size(120, 24);
+            lblLicense.TabIndex = 2;
+            lblLicense.TabStop = true;
+            lblLicense.Text = "View license";
+            lblLicense.TextAlign = ContentAlignment.MiddleRight;
+            lblLicense.UseMnemonic = false;
+            lblLicense.VisitedLinkColor = Color.FromArgb(155, 155, 155);
+            lblLicense.LinkClicked += LblLicense_LinkClicked;
             // 
             // lblProjectPage
             // 
-            this.lblProjectPage.ActiveLinkColor = Color.FromArgb(155, 155, 155);
-            this.lblProjectPage.Font = new Font("Tahoma", 9.75F, FontStyle.Regular, GraphicsUnit.Point);
-            this.lblProjectPage.LinkColor = Color.FromArgb(155, 155, 155);
-            this.lblProjectPage.Location = new Point(347, 23);
-            this.lblProjectPage.Name = "lblProjectPage";
-            this.lblProjectPage.Size = new Size(149, 17);
-            this.lblProjectPage.TabIndex = 3;
-            this.lblProjectPage.TabStop = true;
-            this.lblProjectPage.Text = "Project page";
-            this.lblProjectPage.TextAlign = ContentAlignment.MiddleRight;
-            this.lblProjectPage.UseMnemonic = false;
-            this.lblProjectPage.VisitedLinkColor = Color.FromArgb(155, 155, 155);
-            this.lblProjectPage.LinkClicked += new LinkLabelLinkClickedEventHandler(this.lblProjectPage_LinkClicked);
+            lblProjectPage.ActiveLinkColor = Color.FromArgb(155, 155, 155);
+            lblProjectPage.AutoSize = true;
+            lblProjectPage.Font = new Font("Tahoma", 9.75F);
+            lblProjectPage.LinkColor = Color.FromArgb(155, 155, 155);
+            lblProjectPage.Location = new Point(345, 38);
+            lblProjectPage.Name = "lblProjectPage";
+            lblProjectPage.Size = new Size(122, 24);
+            lblProjectPage.TabIndex = 3;
+            lblProjectPage.TabStop = true;
+            lblProjectPage.Text = "Project page";
+            lblProjectPage.TextAlign = ContentAlignment.MiddleRight;
+            lblProjectPage.UseMnemonic = false;
+            lblProjectPage.VisitedLinkColor = Color.FromArgb(155, 155, 155);
+            lblProjectPage.LinkClicked += lblProjectPage_LinkClicked;
             // 
             // LicenseItem
             // 
-            
-            this.AutoScaleMode = AutoScaleMode.Dpi;
-            this.BackColor = Color.FromArgb(45, 45, 45);
-            this.Controls.Add(this.lblProjectPage);
-            this.Controls.Add(this.lblLicense);
-            this.Controls.Add(this.lblAuthor);
-            this.Controls.Add(this.lblName);
-            this.Font = new Font("Tahoma", 9F, FontStyle.Regular, GraphicsUnit.Point);
-            this.ForeColor = Color.White;
-            this.Name = "LicenseItem";
-            this.Size = new Size(499, 44);
-            this.Load += new EventHandler(this.LicenseItem_Load);
-            this.ResumeLayout(false);
+            AutoScaleDimensions = new SizeF(144F, 144F);
+            AutoScaleMode = AutoScaleMode.Dpi;
+            BackColor = Color.FromArgb(45, 45, 45);
+            Controls.Add(lblProjectPage);
+            Controls.Add(lblLicense);
+            Controls.Add(lblAuthor);
+            Controls.Add(lblName);
+            Font = new Font("Tahoma", 9F);
+            ForeColor = Color.White;
+            Name = "LicenseItem";
+            Size = new Size(499, 70);
+            Load += LicenseItem_Load;
+            ResumeLayout(false);
+            PerformLayout();
 
         }
 

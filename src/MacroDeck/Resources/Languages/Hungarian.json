@@ -289,6 +289,7 @@
   "TrimBlankLines": "Vágja le az üres sorokat",
   "Extensions": "Kiterjesztések",
   "InstallFromFile": "Telepítés fájlból",
+  "InstallFromZipWarning": "Figyelmeztetés: csak megbízható forrásokból származó bővítményeket telepítsen. A nem megbízható és/vagy nem tesztelt bővítmények telepítése káros lehet a készülékére!",
   "AllExtensionsUpToDate": "Minden bővítmény naprakész",
   "UpdateAll": "Mindent frissíteni",
   "UpdateAvailable": "Frissítés elérhető",

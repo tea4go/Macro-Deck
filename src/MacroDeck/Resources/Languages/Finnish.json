@@ -289,6 +289,7 @@
     "TrimBlankLines": "Leikkaa tyhjät rivit",
     "Extensions": "Laajennukset",
     "InstallFromFile": "Asenna tiedostosta",
+    "InstallFromZipWarning": "Varoitus: Asenna vain lisäosia luotettavista lähteistä. Epäluotettavien ja/tai testaamattomien lisäosien asentaminen voi vahingoittaa laitettasi!",
     "AllExtensionsUpToDate": "Kaikki laajennukset ovat ajan tasalla",
     "UpdateAll": "Päivitä kaikki",
     "UpdateAvailable": "Päivitys saatavilla",
