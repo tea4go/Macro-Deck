@@ -37,6 +37,7 @@ namespace SuchByte.MacroDeck.GUI.MainWindowViews
             creatorFilter = new FlowLayoutPanel();
             variablesPanel = new FlowLayoutPanel();
             lblCreator = new Label();
+            lblDescription = new Label();
             lblValue = new Label();
             lblType = new Label();
             lblName = new Label();
@@ -50,35 +51,49 @@ namespace SuchByte.MacroDeck.GUI.MainWindowViews
             creatorFilter.Dock = DockStyle.Left;
             creatorFilter.Location = new Point(0, 0);
             creatorFilter.Name = "creatorFilter";
+            creatorFilter.Padding = new Padding(10);
             creatorFilter.Size = new Size(224, 540);
             creatorFilter.TabIndex = 17;
-            // 
+            //
             // variablesPanel
-            // 
+            //
             variablesPanel.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
             variablesPanel.AutoScroll = true;
-            variablesPanel.Location = new Point(240, 70);
+            variablesPanel.FlowDirection = FlowDirection.TopDown;
+            variablesPanel.WrapContents = false;
+            variablesPanel.Location = new Point(234, 70);
             variablesPanel.Name = "variablesPanel";
             variablesPanel.Size = new Size(897, 385);
             variablesPanel.TabIndex = 11;
-            // 
+            //
             // lblCreator
-            // 
+            //
             lblCreator.Font = new Font("Tahoma", 12F);
-            lblCreator.Location = new Point(860, 11);
+            lblCreator.Location = new Point(963, 11);
             lblCreator.Name = "lblCreator";
-            lblCreator.Size = new Size(163, 50);
+            lblCreator.Size = new Size(100, 50);
             lblCreator.TabIndex = 15;
             lblCreator.Text = "Creator";
             lblCreator.TextAlign = ContentAlignment.MiddleLeft;
             lblCreator.UseMnemonic = false;
+            // 
+            // lblDescription
+            // 
+            lblDescription.Font = new Font("Tahoma", 12F);
+            lblDescription.Location = new Point(783, 11);
+            lblDescription.Name = "lblDescription";
+            lblDescription.Size = new Size(180, 50);
+            lblDescription.TabIndex = 18;
+            lblDescription.Text = "Description";
+            lblDescription.TextAlign = ContentAlignment.MiddleLeft;
+            lblDescription.UseMnemonic = false;
             // 
             // lblValue
             // 
             lblValue.Font = new Font("Tahoma", 12F);
             lblValue.Location = new Point(596, 11);
             lblValue.Name = "lblValue";
-            lblValue.Size = new Size(258, 50);
+            lblValue.Size = new Size(180, 50);
             lblValue.TabIndex = 14;
             lblValue.Text = "Value";
             lblValue.TextAlign = ContentAlignment.MiddleLeft;
@@ -138,6 +153,7 @@ namespace SuchByte.MacroDeck.GUI.MainWindowViews
             Controls.Add(creatorFilter);
             Controls.Add(btnCreateVariable);
             Controls.Add(lblCreator);
+            Controls.Add(lblDescription);
             Controls.Add(lblValue);
             Controls.Add(lblType);
             Controls.Add(lblName);
@@ -154,6 +170,7 @@ namespace SuchByte.MacroDeck.GUI.MainWindowViews
         #endregion
         private FlowLayoutPanel variablesPanel;
         private Label lblCreator;
+        private Label lblDescription;
         private Label lblValue;
         private Label lblType;
         private Label lblName;

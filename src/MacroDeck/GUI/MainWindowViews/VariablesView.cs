@@ -33,6 +33,7 @@ public partial class VariablesView : UserControl
         lblName.Text = LanguageManager.Strings.Name;
         lblType.Text = LanguageManager.Strings.Type;
         lblValue.Text = LanguageManager.Strings.Value;
+        lblDescription.Text = LanguageManager.Strings.Description;
         lblCreator.Text = LanguageManager.Strings.Creator;
         btnCreateVariable.Text = LanguageManager.Strings.CreateVariable;
         ResumeLayout();

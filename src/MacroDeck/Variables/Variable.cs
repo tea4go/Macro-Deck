@@ -8,6 +8,7 @@ public class Variable
     public string Value { get; set; } = "false";
     public string Creator { get; set; } = "User";
     public string Type { get; set; } = VariableType.Bool.ToString();
+    public string Description { get; set; } = "";
 
     [Ignore] public VariableType VariableType => (VariableType)Enum.Parse(typeof(VariableType), Type);
 

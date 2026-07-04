@@ -195,6 +195,37 @@ public static class VariableManager
         Logger.Debug("已删除变量 {VariableName}", name);
     }
 
+    /// <summary>
+    /// 仅更新变量的说明字段。SetValue 不涉及 Description，独立方法保持 API 干净。
+    /// </summary>
+    internal static void UpdateDescription(string name, string description)
+    {
+        var variable = _database.Table<Variable>().FirstOrDefault(v => v.Name == name);
+        if (variable == null)
+        {
+            return;
+        }
+
+        description ??= string.Empty;
+        if (variable.Description == description)
+        {
+            return;
+        }
+
+        variable.Description = description;
+        try
+        {
+            _database.Update(variable);
+        }
+        catch (Exception ex)
+        {
+            Logger.Error(ex, "更新变量 {VariableName} 说明时发生错误", name);
+            return;
+        }
+
+        OnVariableChanged?.Invoke(variable, EventArgs.Empty);
+    }
+
     [Obsolete("Use TemplateManager.RenderTemplate")]
     public static string RenderTemplate(string template)
     {

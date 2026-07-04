@@ -21,6 +21,7 @@ public partial class VariableDialog : DialogForm
         lblType.Text = LanguageManager.Strings.Type;
         lblName.Text = LanguageManager.Strings.Name;
         lblValue.Text = LanguageManager.Strings.Value;
+        lblDescription.Text = LanguageManager.Strings.Description + ":";
         btnDelete.Text = LanguageManager.Strings.DeleteVariable;
         btnOk.Text = LanguageManager.Strings.Ok;
         if (variable == null)
@@ -39,6 +40,8 @@ public partial class VariableDialog : DialogForm
         _protected = Variable.Creator != "User";
         variableType.Enabled = !_protected;
         variableValue.Enabled = !_protected;
+        // 说明字段允许所有变量（包括插件生成的）编辑，方便用户为插件变量添加自定义备注
+        variableDescription.Enabled = true;
     }
 
     /// <summary>
@@ -58,7 +61,8 @@ public partial class VariableDialog : DialogForm
     /// 根据当前字体动态重算所有控件的垂直布局。
     /// 每行（Type / Name / Value）使用该行 Label 与输入控件的最大高度作为行高，
     /// 行间固定 10px 间距，Label 与输入控件在行内垂直居中。
-    /// 底部按钮行同理垂直居中后，根据控件边界自动调整窗体 ClientSize。
+    /// Description 行 label 与多行输入框独占两行；底部按钮行同理垂直居中后，
+    /// 根据控件边界自动调整窗体 ClientSize。
     /// </summary>
     private void AdjustLayoutForFont()
     {
@@ -84,8 +88,16 @@ public partial class VariableDialog : DialogForm
         lblValue.Top = row3Y + (row3Height - lblValue.Height) / 2;
         variableValue.Top = row3Y + (row3Height - variableValue.Height) / 2;
 
+        // 第 4 行：Description label 独占一行
+        int lblDescY = row3Y + row3Height + rowSpacing;
+        lblDescription.Top = lblDescY;
+
+        // 第 5 行：Description 多行输入框
+        int inputDescY = lblDescY + lblDescription.Height + 5;
+        variableDescription.Top = inputDescY;
+
         // 底部按钮行
-        int bottomY = row3Y + row3Height + rowSpacing;
+        int bottomY = inputDescY + variableDescription.Height + rowSpacing;
         int bottomRowHeight = Math.Max(btnDelete.Height, btnOk.Height);
         btnDelete.Top = bottomY + (bottomRowHeight - btnDelete.Height) / 2;
         btnOk.Top = bottomY + (bottomRowHeight - btnOk.Height) / 2;
@@ -104,8 +116,15 @@ public partial class VariableDialog : DialogForm
 
     private void BtnOk_Click(object sender, EventArgs e)
     {
+        // 说明字段对所有变量（含插件生成）开放编辑，需在保护分支之前处理
+        var newDescription = variableDescription.Text ?? string.Empty;
+
         if (_protected)
         {
+            if (_edit)
+            {
+                VariableManager.UpdateDescription(Variable.Name, newDescription);
+            }
             DialogResult = DialogResult.Cancel;
             Close();
             return;
@@ -146,7 +165,11 @@ public partial class VariableDialog : DialogForm
                 break;
         }
 
+        Variable.Description = newDescription;
+
         VariableManager.SetValue(Variable.Name, Variable.Value, Variable.VariableType, Variable.Creator);
+        // SetValue 不涉及 Description 字段，需单独持久化
+        VariableManager.UpdateDescription(Variable.Name, newDescription);
 
         DialogResult = DialogResult.OK;
         Close();
@@ -162,6 +185,7 @@ public partial class VariableDialog : DialogForm
         variableType.Text = Variable.Type;
         variableName.Text = Variable.Name;
         variableValue.Text = Variable.Value;
+        variableDescription.Text = Variable.Description ?? string.Empty;
         CenterToScreen();
     }
 
