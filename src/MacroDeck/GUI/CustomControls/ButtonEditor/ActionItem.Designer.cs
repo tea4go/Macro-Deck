@@ -180,7 +180,7 @@ namespace SuchByte.MacroDeck.GUI.CustomControls.ButtonEditor
             flowLayoutPanel1.Location = new Point(2, 2);
             flowLayoutPanel1.Margin = new Padding(0);
             flowLayoutPanel1.Name = "flowLayoutPanel1";
-            flowLayoutPanel1.Size = new Size(1237, 46);
+            flowLayoutPanel1.Size = new Size(914, 46);
             flowLayoutPanel1.TabIndex = 9;
             // 
             // lblConfigurationSummary
