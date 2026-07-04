@@ -155,11 +155,16 @@ public partial class EventItem : UserControl
     /// <summary>
     /// 让 actionsList 内部所有 ActionItem/ConditionItem/DelayItem 的宽度都撑满 actionsList，
     /// 避免 EventItem 变宽后动作项仍保持 Designer 硬编码宽度导致右侧留白。
-    /// 使用 ActionSelectorOnPress.ApplyFixedWidth 复用现有工具。
+    ///
+    /// 注意：不能用 actionsList.ClientSize.Width 作为基准——actionsList 与 flowLayoutPanel1
+    /// 都是 AutoSize=GrowAndShrink，若把子项按 actionsList.ClientSize 撑开，AutoSize 会反过来
+    /// 跟着子项扩宽，形成互相扩宽的循环，最终溢出 EventItem 边界（panelEdit 被父容器裁剪）。
+    /// 这里改用 EventItem 自身可用宽度 - flowLayoutPanel1.Left 作为稳定基准。
     /// </summary>
     private void SyncChildWidths()
     {
-        var innerWidth = actionsList.ClientSize.Width - actionsList.Padding.Horizontal;
+        // 5 px 右侧 buffer，防止 AutoSize 累积微小差值溢出到父容器外
+        var innerWidth = ClientSize.Width - flowLayoutPanel1.Left - 5;
         if (innerWidth <= 0) return;
 
         actionsList.SuspendLayout();
