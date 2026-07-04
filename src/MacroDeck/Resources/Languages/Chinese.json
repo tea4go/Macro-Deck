@@ -369,5 +369,10 @@
     "DebugConsoleExportOutput": "导出输出",
     "DebugConsoleFilter": "过滤:",
     "DebugConsoleTestNotification": "测试通知",
-    "DebugConsoleOpenLogs": "打开日志"
+    "DebugConsoleOpenLogs": "打开日志",
+    "BuiltinVariableTimeDescription": "当前时间",
+    "BuiltinVariableDateDescription": "当前日期",
+    "BuiltinVariableDayOfWeekDescription": "当前星期",
+    "BuiltinVariableFocusedApplicationDescription": "当前聚焦的应用程序",
+    "BuiltinVariablePreviousFocusedApplicationDescription": "上一个聚焦的应用程序"
 }

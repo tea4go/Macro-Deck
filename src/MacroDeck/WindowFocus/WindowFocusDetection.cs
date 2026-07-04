@@ -1,5 +1,6 @@
 ﻿using System.Diagnostics;
 using System.Runtime.InteropServices;
+using SuchByte.MacroDeck.Language;
 using SuchByte.MacroDeck.Variables;
 
 namespace SuchByte.MacroDeck.WindowFocus;
@@ -102,8 +103,10 @@ public class WindowFocusDetection : IDisposable
             VariableManager.SetValue("previous_focused_application",
                 windowChangedEventArgs.PreviousProcess,
                 VariableType.String,
-                "Macro Deck");
-            VariableManager.SetValue("focused_application", process.ProcessName, VariableType.String, "Macro Deck");
+                "Macro Deck",
+                LanguageManager.Strings.BuiltinVariablePreviousFocusedApplicationDescription);
+            VariableManager.SetValue("focused_application", process.ProcessName, VariableType.String, "Macro Deck",
+                LanguageManager.Strings.BuiltinVariableFocusedApplicationDescription);
         }
         catch
         {

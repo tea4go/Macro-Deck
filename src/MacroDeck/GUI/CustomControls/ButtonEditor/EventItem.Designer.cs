@@ -63,27 +63,27 @@ namespace SuchByte.MacroDeck.GUI.CustomControls.ButtonEditor
             ((ISupportInitialize)(this.btnAdd)).BeginInit();
             this.flowLayoutPanel1.SuspendLayout();
             this.SuspendLayout();
-            // 
+            //
             // eventBox
-            // 
+            //
             this.eventBox.BackColor = Color.FromArgb(65, 65, 65);
             this.eventBox.Cursor = Cursors.Hand;
             this.eventBox.DropDownStyle = ComboBoxStyle.DropDownList;
             this.eventBox.Font = new Font("Tahoma", 9.75F, FontStyle.Regular, GraphicsUnit.Point);
             this.eventBox.Icon = null;
-            this.eventBox.Location = new Point(110, 2);
+            this.eventBox.Location = new Point(108, 2);
             this.eventBox.Margin = new Padding(4, 5, 4, 5);
             this.eventBox.Name = "eventBox";
             this.eventBox.Padding = new Padding(8, 2, 8, 2);
             this.eventBox.SelectedIndex = -1;
             this.eventBox.SelectedItem = null;
-            this.eventBox.Size = new Size(309, 28);
+            this.eventBox.Size = new Size(350, 28);
             this.eventBox.TabIndex = 7;
             this.eventBox.SelectedIndexChanged += new EventHandler(this.EventBox_SelectedIndexChanged);
-            // 
+            //
             // lblTrigger
-            // 
-            this.lblTrigger.Font = new Font("Tahoma", 12F, FontStyle.Regular, GraphicsUnit.Point);
+            //
+            this.lblTrigger.Font = new Font("Tahoma", 9.75F, FontStyle.Regular, GraphicsUnit.Point);
             this.lblTrigger.Location = new Point(9, 2);
             this.lblTrigger.Name = "lblTrigger";
             this.lblTrigger.Size = new Size(91, 28);
@@ -91,12 +91,12 @@ namespace SuchByte.MacroDeck.GUI.CustomControls.ButtonEditor
             this.lblTrigger.Text = "Trigger";
             this.lblTrigger.TextAlign = ContentAlignment.MiddleLeft;
             this.lblTrigger.UseMnemonic = false;
-            // 
+            //
             // panelEdit
-            // 
+            //
             this.panelEdit.Controls.Add(this.btnRemove);
             this.panelEdit.FlowDirection = FlowDirection.RightToLeft;
-            this.panelEdit.Location = new Point(815, 2);
+            this.panelEdit.Location = new Point(818, 2);
             this.panelEdit.Name = "panelEdit";
             this.panelEdit.Size = new Size(30, 26);
             this.panelEdit.TabIndex = 12;
@@ -198,21 +198,21 @@ namespace SuchByte.MacroDeck.GUI.CustomControls.ButtonEditor
             this.flowLayoutPanel1.Name = "flowLayoutPanel1";
             this.flowLayoutPanel1.Size = new Size(840, 43);
             this.flowLayoutPanel1.TabIndex = 13;
-            // 
+            //
             // eventParameter
-            // 
+            //
             this.eventParameter.BackColor = Color.FromArgb(65, 65, 65);
             this.eventParameter.Cursor = Cursors.Hand;
             this.eventParameter.DropDownStyle = ComboBoxStyle.DropDownList;
             this.eventParameter.Font = new Font("Tahoma", 9.75F, FontStyle.Regular, GraphicsUnit.Point);
             this.eventParameter.Icon = null;
-            this.eventParameter.Location = new Point(427, 2);
+            this.eventParameter.Location = new Point(466, 2);
             this.eventParameter.Margin = new Padding(4, 5, 4, 5);
             this.eventParameter.Name = "eventParameter";
             this.eventParameter.Padding = new Padding(8, 2, 8, 2);
             this.eventParameter.SelectedIndex = -1;
             this.eventParameter.SelectedItem = null;
-            this.eventParameter.Size = new Size(309, 28);
+            this.eventParameter.Size = new Size(348, 28);
             this.eventParameter.TabIndex = 14;
             // 
             // EventItem

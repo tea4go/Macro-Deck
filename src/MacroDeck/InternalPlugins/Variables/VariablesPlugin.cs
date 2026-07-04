@@ -94,12 +94,15 @@ public class VariablesPlugin : MacroDeckPlugin
             // 根据选择的语言设置文化信息
             var culture = new CultureInfo(LanguageManager.GetLanguageCode());
 
-            VariableManager.SetValue("time", DateTime.Now.ToString("t"), VariableType.String, "Macro Deck");
-            VariableManager.SetValue("date", DateTime.Now.ToString("d"), VariableType.String, "Macro Deck");
+            VariableManager.SetValue("time", DateTime.Now.ToString("t"), VariableType.String, "Macro Deck",
+                LanguageManager.Strings.BuiltinVariableTimeDescription);
+            VariableManager.SetValue("date", DateTime.Now.ToString("d"), VariableType.String, "Macro Deck",
+                LanguageManager.Strings.BuiltinVariableDateDescription);
             VariableManager.SetValue("day_of_week",
                 culture.DateTimeFormat.GetDayName(DateTime.Now.DayOfWeek),
                 VariableType.String,
-                "Macro Deck");
+                "Macro Deck",
+                LanguageManager.Strings.BuiltinVariableDayOfWeekDescription);
         });
     }
 

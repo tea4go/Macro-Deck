@@ -51,7 +51,7 @@ public static class VariableManager
         _database.Insert(variable);
     }
 
-    internal static Variable? SetValue(string name, object value, VariableType type, string creator = "User")
+    internal static Variable? SetValue(string name, object value, VariableType type, string creator = "User", string? description = null)
     {
         name = ConvertNameString(name);
         if (string.IsNullOrWhiteSpace(name))
@@ -60,11 +60,14 @@ public static class VariableManager
         }
 
         var variable = _database.Table<Variable>().FirstOrDefault(v => v.Name == name);
-        if (variable == null)
+        var isNewVariable = variable == null;
+        if (isNewVariable)
         {
             variable = new Variable
             {
-                Name = name
+                Name = name,
+                // 新变量创建时若指定了描述，直接随 Insert 一次写入，避免额外 UPDATE
+                Description = description ?? string.Empty
             };
             _database.Insert(variable);
         }
@@ -72,7 +75,16 @@ public static class VariableManager
         variable.Type = type.ToString();
         variable.Creator = creator;
 
-        if (variable.Value.Equals(value))
+        // 已有变量场景下：description 传入且与当前值不同，则本次一并更新（合并到下方的 Update 里）
+        var descriptionChanged = !isNewVariable
+            && description != null
+            && variable.Description != description;
+        if (descriptionChanged)
+        {
+            variable.Description = description!;
+        }
+
+        if (variable.Value.Equals(value) && !descriptionChanged)
         {
             return variable;
         }

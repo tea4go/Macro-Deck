@@ -334,5 +334,10 @@
   "DebugConsoleExportOutput": "Export output",
   "DebugConsoleFilter": "Filter:",
   "DebugConsoleTestNotification": "Test notification",
-  "DebugConsoleOpenLogs": "Open logs"
+  "DebugConsoleOpenLogs": "Open logs",
+  "BuiltinVariableTimeDescription": "Current time",
+  "BuiltinVariableDateDescription": "Current date",
+  "BuiltinVariableDayOfWeekDescription": "Current day of the week",
+  "BuiltinVariableFocusedApplicationDescription": "Currently focused application",
+  "BuiltinVariablePreviousFocusedApplicationDescription": "Previously focused application"
 }

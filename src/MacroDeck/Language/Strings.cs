@@ -308,6 +308,13 @@ public class Strings
     public string GenerateStatic = "Generate static";
     public string OnlyUserCreatedVariablesVisible = "Only user-created variables are visible";
 
+    // 内置变量描述——由 VariablesPlugin / WindowFocusDetection 在注册变量时写入 Variable.Description
+    public string BuiltinVariableTimeDescription = "Current time";
+    public string BuiltinVariableDateDescription = "Current date";
+    public string BuiltinVariableDayOfWeekDescription = "Current day of the week";
+    public string BuiltinVariableFocusedApplicationDescription = "Currently focused application";
+    public string BuiltinVariablePreviousFocusedApplicationDescription = "Previously focused application";
+
     public string MacroDeckUsesCottleTemplateEngine
         = "Macro Deck uses the Cottle template engine. Click here for more information.";
 
