@@ -54,7 +54,7 @@ public partial class ActionItem : UserControl, IActionConditionItem
         SuspendLayout();
 
         // 1) 左列两行：lblPlugin 顶部，lblAction 紧跟其下方（panel1 AutoSize 会自动收敛）
-        lblPlugin.Top = 0;
+        lblPlugin.Top = 5;
         lblAction.Top = lblPlugin.Bottom + 2;
 
         // 2) panelEdit 靠右

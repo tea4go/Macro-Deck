@@ -174,7 +174,7 @@ namespace SuchByte.MacroDeck.GUI.CustomControls.ButtonEditor
             // 
             // flowLayoutPanel1
             // 
-            flowLayoutPanel1.BackColor = Color.FromArgb(218, 107, 138);
+            flowLayoutPanel1.BackColor = Color.FromArgb(8, 107, 138);
             flowLayoutPanel1.Controls.Add(panel1);
             flowLayoutPanel1.Controls.Add(lblConfigurationSummary);
             flowLayoutPanel1.Location = new Point(2, 2);
@@ -203,9 +203,9 @@ namespace SuchByte.MacroDeck.GUI.CustomControls.ButtonEditor
             Controls.Add(panelEdit);
             Font = new Font("Tahoma", 9F);
             ForeColor = Color.White;
-            Margin = new Padding(0, 3, 0, 3);
+            Margin = new Padding(5);
             Name = "ActionItem";
-            Padding = new Padding(2);
+            Padding = new Padding(5);
             Size = new Size(1362, 50);
             Load += ActionItem_Load;
             ((ISupportInitialize)btnRemove).EndInit();
