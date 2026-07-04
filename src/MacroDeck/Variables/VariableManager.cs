@@ -260,8 +260,9 @@ public static class VariableManager
         {
             _database.Close();
         }
-        catch
+        catch (Exception ex)
         {
+            Logger.Warning(ex, "关闭变量数据库时发生异常");
         }
     }
 

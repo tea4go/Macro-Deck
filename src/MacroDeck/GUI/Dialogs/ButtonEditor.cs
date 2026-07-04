@@ -130,8 +130,10 @@ public partial class ButtonEditor : DialogForm
                 radioButtonOn.Checked = newState;
             });
         }
-        catch
+        catch (Exception ex)
         {
+            // 常见于窗体正在关闭时 Invoke 到已释放句柄，属预期竞态，用 Debug 级别记录
+            Logger.Debug(ex, "OnStateChanged 更新 UI 状态失败（窗体可能正在关闭）");
         }
     }
 
