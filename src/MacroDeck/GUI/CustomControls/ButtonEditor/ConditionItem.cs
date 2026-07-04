@@ -412,8 +412,9 @@ public partial class ConditionItem : UserControl, IActionConditionItem
                     valueToCompare.Text = variable.Value;
                 }
             }
-            catch
+            catch (Exception ex)
             {
+                Logger.Warning(ex, "查询变量 {VariableName} 并回填 valueToCompare 时发生异常", source.Text);
             }
         }
 
