@@ -66,6 +66,9 @@ public partial class EventItem : UserControl
         {
             _observedParent.SizeChanged += Parent_SizeChanged;
         }
+
+        // 新增子动作项时也同步宽度（模仿 ConditionItem.SyncInnerWidths 的模式）
+        actionsList.ControlAdded += (_, _) => SyncChildWidths();
     }
 
     private void Parent_SizeChanged(object sender, EventArgs e)
@@ -143,7 +146,28 @@ public partial class EventItem : UserControl
         eventParameter.Top = eventBox.Top;
         btnRemove.Top = rowMidY - btnRemove.Height / 2;
 
+        // 让 actionsList 内部每一项也撑满 actionsList 宽度
+        SyncChildWidths();
+
         ResumeLayout(true);
+    }
+
+    /// <summary>
+    /// 让 actionsList 内部所有 ActionItem/ConditionItem/DelayItem 的宽度都撑满 actionsList，
+    /// 避免 EventItem 变宽后动作项仍保持 Designer 硬编码宽度导致右侧留白。
+    /// 使用 ActionSelectorOnPress.ApplyFixedWidth 复用现有工具。
+    /// </summary>
+    private void SyncChildWidths()
+    {
+        var innerWidth = actionsList.ClientSize.Width - actionsList.Padding.Horizontal;
+        if (innerWidth <= 0) return;
+
+        actionsList.SuspendLayout();
+        foreach (Control child in actionsList.Controls)
+        {
+            ActionSelectorOnPress.ApplyFixedWidth(child, innerWidth);
+        }
+        actionsList.ResumeLayout();
     }
 
 
