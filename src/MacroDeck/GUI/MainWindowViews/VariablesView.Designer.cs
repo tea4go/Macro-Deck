@@ -54,32 +54,32 @@ namespace SuchByte.MacroDeck.GUI.MainWindowViews
             creatorFilter.Padding = new Padding(10);
             creatorFilter.Size = new Size(224, 540);
             creatorFilter.TabIndex = 17;
-            //
+            // 
             // variablesPanel
-            //
+            // 
             variablesPanel.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
             variablesPanel.AutoScroll = true;
             variablesPanel.FlowDirection = FlowDirection.TopDown;
-            variablesPanel.WrapContents = false;
             variablesPanel.Location = new Point(234, 70);
             variablesPanel.Name = "variablesPanel";
             variablesPanel.Size = new Size(897, 385);
             variablesPanel.TabIndex = 11;
-            //
+            variablesPanel.WrapContents = false;
+            // 
             // lblCreator
-            //
+            // 
             lblCreator.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             lblCreator.Font = new Font("Tahoma", 12F);
-            lblCreator.Location = new Point(924, 11);
+            lblCreator.Location = new Point(1006, 11);
             lblCreator.Name = "lblCreator";
             lblCreator.Size = new Size(120, 50);
             lblCreator.TabIndex = 15;
             lblCreator.Text = "Creator";
             lblCreator.TextAlign = ContentAlignment.MiddleLeft;
             lblCreator.UseMnemonic = false;
-            //
+            // 
             // lblDescription
-            //
+            // 
             lblDescription.Font = new Font("Tahoma", 12F);
             lblDescription.Location = new Point(844, 11);
             lblDescription.Name = "lblDescription";
@@ -88,9 +88,9 @@ namespace SuchByte.MacroDeck.GUI.MainWindowViews
             lblDescription.Text = "Description";
             lblDescription.TextAlign = ContentAlignment.MiddleLeft;
             lblDescription.UseMnemonic = false;
-            //
+            // 
             // lblValue
-            //
+            // 
             lblValue.Font = new Font("Tahoma", 12F);
             lblValue.Location = new Point(658, 11);
             lblValue.Name = "lblValue";
@@ -99,9 +99,9 @@ namespace SuchByte.MacroDeck.GUI.MainWindowViews
             lblValue.Text = "Value";
             lblValue.TextAlign = ContentAlignment.MiddleLeft;
             lblValue.UseMnemonic = false;
-            //
+            // 
             // lblType
-            //
+            // 
             lblType.Font = new Font("Tahoma", 12F);
             lblType.Location = new Point(538, 11);
             lblType.Name = "lblType";
@@ -110,9 +110,9 @@ namespace SuchByte.MacroDeck.GUI.MainWindowViews
             lblType.Text = "Type";
             lblType.TextAlign = ContentAlignment.MiddleLeft;
             lblType.UseMnemonic = false;
-            //
+            // 
             // lblName
-            //
+            // 
             lblName.Font = new Font("Tahoma", 12F);
             lblName.Location = new Point(245, 11);
             lblName.Name = "lblName";

@@ -31,193 +31,192 @@ namespace SuchByte.MacroDeck.GUI.CustomControls.ButtonEditor
         /// </summary>
         private void InitializeComponent()
         {
-            this.lblPlugin = new Label();
-            this.btnRemove = new PictureButton();
-            this.btnEdit = new PictureButton();
-            this.btnDown = new PictureButton();
-            this.btnUp = new PictureButton();
-            this.panelEdit = new FlowLayoutPanel();
-            this.lblAction = new Label();
-            this.panel1 = new Panel();
-            this.flowLayoutPanel1 = new FlowLayoutPanel();
-            this.lblConfigurationSummary = new Label();
-            ((ISupportInitialize)(this.btnRemove)).BeginInit();
-            ((ISupportInitialize)(this.btnEdit)).BeginInit();
-            ((ISupportInitialize)(this.btnDown)).BeginInit();
-            ((ISupportInitialize)(this.btnUp)).BeginInit();
-            this.panelEdit.SuspendLayout();
-            this.panel1.SuspendLayout();
-            this.flowLayoutPanel1.SuspendLayout();
-            this.SuspendLayout();
+            lblPlugin = new Label();
+            btnRemove = new PictureButton();
+            btnEdit = new PictureButton();
+            btnDown = new PictureButton();
+            btnUp = new PictureButton();
+            panelEdit = new FlowLayoutPanel();
+            lblAction = new Label();
+            panel1 = new Panel();
+            flowLayoutPanel1 = new FlowLayoutPanel();
+            lblConfigurationSummary = new Label();
+            ((ISupportInitialize)btnRemove).BeginInit();
+            ((ISupportInitialize)btnEdit).BeginInit();
+            ((ISupportInitialize)btnDown).BeginInit();
+            ((ISupportInitialize)btnUp).BeginInit();
+            panelEdit.SuspendLayout();
+            panel1.SuspendLayout();
+            flowLayoutPanel1.SuspendLayout();
+            SuspendLayout();
             // 
             // lblPlugin
             // 
-            this.lblPlugin.AutoSize = true;
-            this.lblPlugin.Font = new Font("Tahoma", 11.25F, FontStyle.Bold, GraphicsUnit.Point);
-            this.lblPlugin.Location = new Point(0, 0);
-            this.lblPlugin.MinimumSize = new Size(0, 22);
-            this.lblPlugin.Name = "lblPlugin";
-            this.lblPlugin.Size = new Size(223, 22);
-            this.lblPlugin.TabIndex = 1;
-            this.lblPlugin.Text = "Macro-Deck OBS-WebSocket";
-            this.lblPlugin.TextAlign = ContentAlignment.MiddleLeft;
-            this.lblPlugin.UseMnemonic = false;
+            lblPlugin.AutoSize = true;
+            lblPlugin.Font = new Font("Tahoma", 11.25F, FontStyle.Bold);
+            lblPlugin.Location = new Point(0, 0);
+            lblPlugin.MinimumSize = new Size(0, 22);
+            lblPlugin.Name = "lblPlugin";
+            lblPlugin.Size = new Size(348, 28);
+            lblPlugin.TabIndex = 1;
+            lblPlugin.Text = "Macro-Deck OBS-WebSocket";
+            lblPlugin.TextAlign = ContentAlignment.MiddleLeft;
+            lblPlugin.UseMnemonic = false;
             // 
             // btnRemove
             // 
-            this.btnRemove.Anchor = ((AnchorStyles)((AnchorStyles.Top | AnchorStyles.Right)));
-            this.btnRemove.BackColor = Color.Transparent;
-            this.btnRemove.BackgroundImage = Resources.Delete_Normal;
-            this.btnRemove.BackgroundImageLayout = ImageLayout.Stretch;
-            this.btnRemove.Cursor = Cursors.Hand;
-            this.btnRemove.Font = new Font("Tahoma", 9.75F, FontStyle.Regular, GraphicsUnit.Point);
-            this.btnRemove.ForeColor = Color.White;
-            this.btnRemove.HoverImage = Resources.Delete_Hover;
-            this.btnRemove.Location = new Point(94, 0);
-            this.btnRemove.Margin = new Padding(2, 0, 2, 0);
-            this.btnRemove.Name = "btnRemove";
-            this.btnRemove.Size = new Size(25, 25);
-            this.btnRemove.TabIndex = 2;
-            this.btnRemove.TabStop = false;
-            this.btnRemove.Click += new EventHandler(this.BtnRemove_Click);
+            btnRemove.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            btnRemove.BackColor = Color.Transparent;
+            btnRemove.BackgroundImage = Resources.Delete_Normal;
+            btnRemove.BackgroundImageLayout = ImageLayout.Stretch;
+            btnRemove.Cursor = Cursors.Hand;
+            btnRemove.Font = new Font("Tahoma", 9.75F);
+            btnRemove.ForeColor = Color.White;
+            btnRemove.HoverImage = Resources.Delete_Hover;
+            btnRemove.Location = new Point(94, 0);
+            btnRemove.Margin = new Padding(2, 0, 2, 0);
+            btnRemove.Name = "btnRemove";
+            btnRemove.Size = new Size(25, 25);
+            btnRemove.TabIndex = 2;
+            btnRemove.TabStop = false;
+            btnRemove.Click += BtnRemove_Click;
             // 
             // btnEdit
             // 
-            this.btnEdit.Anchor = ((AnchorStyles)((AnchorStyles.Top | AnchorStyles.Right)));
-            this.btnEdit.BackColor = Color.Transparent;
-            this.btnEdit.BackgroundImage = Resources.Edit_Normal;
-            this.btnEdit.BackgroundImageLayout = ImageLayout.Stretch;
-            this.btnEdit.Cursor = Cursors.Hand;
-            this.btnEdit.Font = new Font("Tahoma", 9.75F, FontStyle.Regular, GraphicsUnit.Point);
-            this.btnEdit.ForeColor = Color.White;
-            this.btnEdit.HoverImage = Resources.Edit_Hover;
-            this.btnEdit.Location = new Point(65, 0);
-            this.btnEdit.Margin = new Padding(2, 0, 2, 0);
-            this.btnEdit.Name = "btnEdit";
-            this.btnEdit.Size = new Size(25, 25);
-            this.btnEdit.TabIndex = 3;
-            this.btnEdit.TabStop = false;
-            this.btnEdit.Click += new EventHandler(this.BtnEdit_Click);
+            btnEdit.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            btnEdit.BackColor = Color.Transparent;
+            btnEdit.BackgroundImage = Resources.Edit_Normal;
+            btnEdit.BackgroundImageLayout = ImageLayout.Stretch;
+            btnEdit.Cursor = Cursors.Hand;
+            btnEdit.Font = new Font("Tahoma", 9.75F);
+            btnEdit.ForeColor = Color.White;
+            btnEdit.HoverImage = Resources.Edit_Hover;
+            btnEdit.Location = new Point(65, 0);
+            btnEdit.Margin = new Padding(2, 0, 2, 0);
+            btnEdit.Name = "btnEdit";
+            btnEdit.Size = new Size(25, 25);
+            btnEdit.TabIndex = 3;
+            btnEdit.TabStop = false;
+            btnEdit.Click += BtnEdit_Click;
             // 
             // btnDown
             // 
-            this.btnDown.Anchor = ((AnchorStyles)((AnchorStyles.Top | AnchorStyles.Right)));
-            this.btnDown.BackColor = Color.Transparent;
-            this.btnDown.BackgroundImage = Resources.Arrow_Down_Normal;
-            this.btnDown.BackgroundImageLayout = ImageLayout.Stretch;
-            this.btnDown.Cursor = Cursors.Hand;
-            this.btnDown.Font = new Font("Tahoma", 9.75F, FontStyle.Regular, GraphicsUnit.Point);
-            this.btnDown.ForeColor = Color.White;
-            this.btnDown.HoverImage = Resources.Arrow_Down_Hover;
-            this.btnDown.Location = new Point(36, 0);
-            this.btnDown.Margin = new Padding(2, 0, 2, 0);
-            this.btnDown.Name = "btnDown";
-            this.btnDown.Size = new Size(25, 25);
-            this.btnDown.TabIndex = 4;
-            this.btnDown.TabStop = false;
-            this.btnDown.Click += new EventHandler(this.btnDown_Click);
+            btnDown.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            btnDown.BackColor = Color.Transparent;
+            btnDown.BackgroundImage = Resources.Arrow_Down_Normal;
+            btnDown.BackgroundImageLayout = ImageLayout.Stretch;
+            btnDown.Cursor = Cursors.Hand;
+            btnDown.Font = new Font("Tahoma", 9.75F);
+            btnDown.ForeColor = Color.White;
+            btnDown.HoverImage = Resources.Arrow_Down_Hover;
+            btnDown.Location = new Point(36, 0);
+            btnDown.Margin = new Padding(2, 0, 2, 0);
+            btnDown.Name = "btnDown";
+            btnDown.Size = new Size(25, 25);
+            btnDown.TabIndex = 4;
+            btnDown.TabStop = false;
+            btnDown.Click += btnDown_Click;
             // 
             // btnUp
             // 
-            this.btnUp.Anchor = ((AnchorStyles)((AnchorStyles.Top | AnchorStyles.Right)));
-            this.btnUp.BackColor = Color.Transparent;
-            this.btnUp.BackgroundImage = Resources.Arrow_Up_Normal;
-            this.btnUp.BackgroundImageLayout = ImageLayout.Stretch;
-            this.btnUp.Cursor = Cursors.Hand;
-            this.btnUp.Font = new Font("Tahoma", 9.75F, FontStyle.Regular, GraphicsUnit.Point);
-            this.btnUp.ForeColor = Color.White;
-            this.btnUp.HoverImage = Resources.Arrow_Up_Hover;
-            this.btnUp.Location = new Point(7, 0);
-            this.btnUp.Margin = new Padding(2, 0, 2, 0);
-            this.btnUp.Name = "btnUp";
-            this.btnUp.Size = new Size(25, 25);
-            this.btnUp.TabIndex = 5;
-            this.btnUp.TabStop = false;
-            this.btnUp.Click += new EventHandler(this.btnUp_Click);
+            btnUp.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            btnUp.BackColor = Color.Transparent;
+            btnUp.BackgroundImage = Resources.Arrow_Up_Normal;
+            btnUp.BackgroundImageLayout = ImageLayout.Stretch;
+            btnUp.Cursor = Cursors.Hand;
+            btnUp.Font = new Font("Tahoma", 9.75F);
+            btnUp.ForeColor = Color.White;
+            btnUp.HoverImage = Resources.Arrow_Up_Hover;
+            btnUp.Location = new Point(7, 0);
+            btnUp.Margin = new Padding(2, 0, 2, 0);
+            btnUp.Name = "btnUp";
+            btnUp.Size = new Size(25, 25);
+            btnUp.TabIndex = 5;
+            btnUp.TabStop = false;
+            btnUp.Click += btnUp_Click;
             // 
             // panelEdit
             // 
-            this.panelEdit.Anchor = ((AnchorStyles)((AnchorStyles.Top | AnchorStyles.Right)));
-            this.panelEdit.Controls.Add(this.btnRemove);
-            this.panelEdit.Controls.Add(this.btnEdit);
-            this.panelEdit.Controls.Add(this.btnDown);
-            this.panelEdit.Controls.Add(this.btnUp);
-            this.panelEdit.FlowDirection = FlowDirection.RightToLeft;
-            this.panelEdit.Location = new Point(717, 6);
-            this.panelEdit.Name = "panelEdit";
-            this.panelEdit.Size = new Size(121, 26);
-            this.panelEdit.TabIndex = 6;
+            panelEdit.Controls.Add(btnRemove);
+            panelEdit.Controls.Add(btnEdit);
+            panelEdit.Controls.Add(btnDown);
+            panelEdit.Controls.Add(btnUp);
+            panelEdit.FlowDirection = FlowDirection.RightToLeft;
+            panelEdit.Location = new Point(717, 6);
+            panelEdit.Name = "panelEdit";
+            panelEdit.Size = new Size(121, 26);
+            panelEdit.TabIndex = 6;
             // 
             // lblAction
             // 
-            this.lblAction.AutoSize = true;
-            this.lblAction.Font = new Font("Tahoma", 11.25F, FontStyle.Regular, GraphicsUnit.Point);
-            this.lblAction.Location = new Point(0, 21);
-            this.lblAction.MinimumSize = new Size(0, 22);
-            this.lblAction.Name = "lblAction";
-            this.lblAction.Size = new Size(47, 22);
-            this.lblAction.TabIndex = 7;
-            this.lblAction.Text = "Action";
-            this.lblAction.TextAlign = ContentAlignment.MiddleLeft;
-            this.lblAction.UseMnemonic = false;
+            lblAction.AutoSize = true;
+            lblAction.Font = new Font("Tahoma", 11.25F);
+            lblAction.Location = new Point(0, 21);
+            lblAction.MinimumSize = new Size(0, 22);
+            lblAction.Name = "lblAction";
+            lblAction.Size = new Size(75, 28);
+            lblAction.TabIndex = 7;
+            lblAction.Text = "Action";
+            lblAction.TextAlign = ContentAlignment.MiddleLeft;
+            lblAction.UseMnemonic = false;
             // 
             // panel1
             // 
-            this.panel1.AutoSize = true;
-            this.panel1.AutoSizeMode = AutoSizeMode.GrowAndShrink;
-            this.panel1.Controls.Add(this.lblPlugin);
-            this.panel1.Controls.Add(this.lblAction);
-            this.panel1.Location = new Point(0, 0);
-            this.panel1.Margin = new Padding(0);
-            this.panel1.Name = "panel1";
-            this.panel1.Size = new Size(226, 43);
-            this.panel1.TabIndex = 8;
+            panel1.AutoSize = true;
+            panel1.AutoSizeMode = AutoSizeMode.GrowAndShrink;
+            panel1.Controls.Add(lblPlugin);
+            panel1.Controls.Add(lblAction);
+            panel1.Location = new Point(0, 0);
+            panel1.Margin = new Padding(0);
+            panel1.Name = "panel1";
+            panel1.Size = new Size(351, 49);
+            panel1.TabIndex = 8;
             // 
             // flowLayoutPanel1
             // 
-            this.flowLayoutPanel1.Controls.Add(this.panel1);
-            this.flowLayoutPanel1.Controls.Add(this.lblConfigurationSummary);
-            this.flowLayoutPanel1.Dock = DockStyle.Left;
-            this.flowLayoutPanel1.Location = new Point(2, 2);
-            this.flowLayoutPanel1.Margin = new Padding(0);
-            this.flowLayoutPanel1.Name = "flowLayoutPanel1";
-            this.flowLayoutPanel1.Size = new Size(713, 46);
-            this.flowLayoutPanel1.TabIndex = 9;
+            flowLayoutPanel1.Controls.Add(panel1);
+            flowLayoutPanel1.Controls.Add(lblConfigurationSummary);
+            flowLayoutPanel1.Dock = DockStyle.Left;
+            flowLayoutPanel1.Location = new Point(2, 2);
+            flowLayoutPanel1.Margin = new Padding(0);
+            flowLayoutPanel1.Name = "flowLayoutPanel1";
+            flowLayoutPanel1.Size = new Size(713, 46);
+            flowLayoutPanel1.TabIndex = 9;
             // 
             // lblConfigurationSummary
             // 
-            this.lblConfigurationSummary.Location = new Point(229, 0);
-            this.lblConfigurationSummary.Name = "lblConfigurationSummary";
-            this.lblConfigurationSummary.Size = new Size(481, 43);
-            this.lblConfigurationSummary.TabIndex = 9;
-            this.lblConfigurationSummary.Text = "ConfigurationSummary";
-            this.lblConfigurationSummary.TextAlign = ContentAlignment.MiddleLeft;
-            this.lblConfigurationSummary.UseMnemonic = false;
+            lblConfigurationSummary.Location = new Point(3, 49);
+            lblConfigurationSummary.Name = "lblConfigurationSummary";
+            lblConfigurationSummary.Size = new Size(481, 43);
+            lblConfigurationSummary.TabIndex = 9;
+            lblConfigurationSummary.Text = "ConfigurationSummary";
+            lblConfigurationSummary.TextAlign = ContentAlignment.MiddleLeft;
+            lblConfigurationSummary.UseMnemonic = false;
             // 
             // ActionItem
             // 
-            
-            this.AutoScaleMode = AutoScaleMode.Dpi;
-            this.BackColor = Color.FromArgb(8, 107, 138);
-            this.Controls.Add(this.flowLayoutPanel1);
-            this.Controls.Add(this.panelEdit);
-            this.Font = new Font("Tahoma", 9F, FontStyle.Regular, GraphicsUnit.Point);
-            this.ForeColor = Color.White;
-            this.Margin = new Padding(0, 3, 0, 3);
-            this.Name = "ActionItem";
-            this.Padding = new Padding(2);
-            this.Size = new Size(842, 50);
-            this.Load += new EventHandler(this.ActionItem_Load);
-            ((ISupportInitialize)(this.btnRemove)).EndInit();
-            ((ISupportInitialize)(this.btnEdit)).EndInit();
-            ((ISupportInitialize)(this.btnDown)).EndInit();
-            ((ISupportInitialize)(this.btnUp)).EndInit();
-            this.panelEdit.ResumeLayout(false);
-            this.panel1.ResumeLayout(false);
-            this.panel1.PerformLayout();
-            this.flowLayoutPanel1.ResumeLayout(false);
-            this.flowLayoutPanel1.PerformLayout();
-            this.ResumeLayout(false);
+            AutoScaleDimensions = new SizeF(144F, 144F);
+            AutoScaleMode = AutoScaleMode.Dpi;
+            BackColor = Color.FromArgb(8, 107, 138);
+            Controls.Add(flowLayoutPanel1);
+            Controls.Add(panelEdit);
+            Font = new Font("Tahoma", 9F);
+            ForeColor = Color.White;
+            Margin = new Padding(0, 3, 0, 3);
+            Name = "ActionItem";
+            Padding = new Padding(2);
+            Size = new Size(842, 50);
+            Load += ActionItem_Load;
+            ((ISupportInitialize)btnRemove).EndInit();
+            ((ISupportInitialize)btnEdit).EndInit();
+            ((ISupportInitialize)btnDown).EndInit();
+            ((ISupportInitialize)btnUp).EndInit();
+            panelEdit.ResumeLayout(false);
+            panel1.ResumeLayout(false);
+            panel1.PerformLayout();
+            flowLayoutPanel1.ResumeLayout(false);
+            flowLayoutPanel1.PerformLayout();
+            ResumeLayout(false);
 
         }
 
