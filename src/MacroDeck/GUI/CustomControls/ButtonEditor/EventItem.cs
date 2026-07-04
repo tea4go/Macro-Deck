@@ -136,6 +136,13 @@ public partial class EventItem : UserControl
         // 内部 Height 稳定值不同而落差；这里以 eventBox 为准强制同高，视觉一致
         eventParameter.Height = eventBox.Height;
 
+        // 首行其他控件相对 eventBox 中线上下居中；否则 Designer 硬编码 Top 会与运行时
+        // UpdateControlHeight 计算出的下拉框 Top/Height 错位，视觉上删除按钮/标签偏上或偏下
+        var rowMidY = eventBox.Top + eventBox.Height / 2;
+        lblTrigger.Top = rowMidY - lblTrigger.Height / 2;
+        eventParameter.Top = eventBox.Top;
+        btnRemove.Top = rowMidY - btnRemove.Height / 2;
+
         ResumeLayout(true);
     }
 
