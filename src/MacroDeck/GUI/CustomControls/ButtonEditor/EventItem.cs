@@ -21,6 +21,9 @@ public partial class EventItem : UserControl
     public EventListener EventListener;
 
     private ActionButton.ActionButton _actionButton;
+
+    /// <summary>已订阅 SizeChanged 的父容器引用，Dispose 时用于精确解绑，避免内存泄漏。</summary>
+    private Control? _observedParent;
     //private IMacroDeckEvent _macroDeckEvent;
     //private List<PluginAction> _macroDeckActions = new List<PluginAction>();
 
@@ -41,6 +44,9 @@ public partial class EventItem : UserControl
 
         // ContextMenuStrip 不在窗体控件树中，FontManager.Apply 无法触及，需手动套用配置字体
         addItemContextMenu.Font = Utils.FontManager.Resolve(addItemContextMenu.Font);
+
+        // 挂 Disposed 事件解绑父 SizeChanged 订阅，避免内存泄漏
+        Disposed += EventItem_Disposed;
     }
 
     private void EventItem_Load(object sender, EventArgs e)
@@ -53,12 +59,35 @@ public partial class EventItem : UserControl
         AdjustHeaderLayout();
         LoadEvents();
         RefreshActions();
+
+        // 订阅父容器 SizeChanged，实现响应式撑满父面板
+        _observedParent = Parent;
+        if (_observedParent != null)
+        {
+            _observedParent.SizeChanged += Parent_SizeChanged;
+        }
+    }
+
+    private void Parent_SizeChanged(object sender, EventArgs e)
+    {
+        if (!IsDisposed && !Disposing)
+        {
+            AdjustHeaderLayout();
+        }
+    }
+
+    private void EventItem_Disposed(object sender, EventArgs e)
+    {
+        if (_observedParent != null)
+        {
+            _observedParent.SizeChanged -= Parent_SizeChanged;
+            _observedParent = null;
+        }
     }
 
     /// <summary>
-    /// 精确排列首行控件："触发"标签 → 事件下拉框 → 参数下拉框 → 删除按钮。
-    /// Designer 里的坐标在不同 DPI baseline 下会被自动缩放，容易与实际渲染宽度不匹配；
-    /// 这里根据当前 Width 动态计算，把中间空间均分给两个下拉框，删除按钮锚右。
+    /// 精确排列首行控件："触发"标签 → 事件下拉框 → 参数下拉框 → 删除按钮，
+    /// 同时同步 MinimumSize/MaximumSize 和内部 actionsList 宽度，让 EventItem 撑满父容器。
     /// </summary>
     private void AdjustHeaderLayout()
     {
@@ -66,22 +95,48 @@ public partial class EventItem : UserControl
         const int rightPad = 5;
         const int gap = 8;
 
-        // "触发"标签左对齐，宽度保持 Designer 值
+        // 父容器可用宽度（去掉 EventItem 自身外 Margin）
+        var parentWidth = Parent?.ClientSize.Width ?? Width;
+        var availableWidth = parentWidth - Margin.Horizontal;
+        if (availableWidth <= 0)
+        {
+            return;
+        }
+
+        SuspendLayout();
+
+        // 先通过 MinimumSize/MaximumSize.Width 把 EventItem.Width 固定到 availableWidth，
+        // 让 AutoSize / Anchor 在设置子控件位置之前完成扩展；否则改子控件 Left 时
+        // Anchor.Right 会先记录相对旧 Width 的错误距离，后续 Width 变化后位置全乱。
+        MinimumSize = new Size(availableWidth, MinimumSize.Height);
+        MaximumSize = new Size(availableWidth, 0);
+
+        // 内部动作列表跟随 EventItem 宽度（flowLayoutPanel1 是 AutoSize，会跟着 actionsList 变化）
+        var innerWidth = availableWidth - flowLayoutPanel1.Left;
+        if (innerWidth > 0)
+        {
+            actionsList.MinimumSize = new Size(innerWidth, actionsList.MinimumSize.Height);
+            actionsList.MaximumSize = new Size(innerWidth, 0);
+        }
+
+        // 首行子控件按 availableWidth 精确排列
         lblTrigger.Left = leftPad;
+        btnRemove.Left = availableWidth - btnRemove.Width - rightPad;
 
-        // 删除按钮锚在容器右边缘（Anchor.Right 已设，这里再兜底一次防 DPI 缩放偏差）
-        btnRemove.Left = Width - btnRemove.Width - rightPad;
-
-        // 两个下拉框均分中间可用空间
         var middleStart = lblTrigger.Right + gap;
         var middleEnd = btnRemove.Left - gap;
         var comboWidth = Math.Max(0, (middleEnd - middleStart - gap) / 2);
 
         eventBox.Left = middleStart;
         eventBox.Width = comboWidth;
-
         eventParameter.Left = eventBox.Right + gap;
         eventParameter.Width = comboWidth;
+
+        // 两个 RoundedComboBox 各自 UpdateControlHeight 时机不同，可能因 borderlessComboBox1
+        // 内部 Height 稳定值不同而落差；这里以 eventBox 为准强制同高，视觉一致
+        eventParameter.Height = eventBox.Height;
+
+        ResumeLayout(true);
     }
 
 

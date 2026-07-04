@@ -34,73 +34,73 @@ namespace SuchByte.MacroDeck.GUI.CustomControls.ButtonEditor
         /// </summary>
         private void InitializeComponent()
         {
-            this.eventsList = new FlowLayoutPanel();
-            this.btnAddEvent = new ButtonPrimary();
-            this.flowLayoutPanel1 = new FlowLayoutPanel();
-            this.flowLayoutPanel1.SuspendLayout();
-            this.SuspendLayout();
-            // 
+            eventsList = new FlowLayoutPanel();
+            btnAddEvent = new ButtonPrimary();
+            flowLayoutPanel1 = new FlowLayoutPanel();
+            flowLayoutPanel1.SuspendLayout();
+            SuspendLayout();
+            //
             // eventsList
-            // 
-            this.eventsList.AutoScroll = true;
-            this.eventsList.AutoSize = true;
-            this.eventsList.AutoSizeMode = AutoSizeMode.GrowAndShrink;
-            this.eventsList.Location = new Point(3, 3);
-            this.eventsList.Margin = new Padding(0);
-            this.eventsList.MaximumSize = new Size(869, 490);
-            this.eventsList.MinimumSize = new Size(869, 1);
-            this.eventsList.Name = "eventsList";
-            this.eventsList.Size = new Size(869, 1);
-            this.eventsList.TabIndex = 4;
+            //
+            eventsList.AutoScroll = true;
+            eventsList.Dock = DockStyle.Top;
+            eventsList.FlowDirection = FlowDirection.TopDown;
+            eventsList.WrapContents = false;
+            eventsList.Location = new Point(3, 3);
+            eventsList.Margin = new Padding(0);
+            eventsList.Name = "eventsList";
+            eventsList.Size = new Size(869, 490);
+            eventsList.TabIndex = 4;
             // 
             // btnAddEvent
             // 
-            this.btnAddEvent.BackColor = Color.FromArgb(0, 123, 255);
-            this.btnAddEvent.BorderRadius = 8;
-            this.btnAddEvent.Cursor = Cursors.Hand;
-            this.btnAddEvent.FlatAppearance.BorderSize = 0;
-            this.btnAddEvent.FlatStyle = FlatStyle.Flat;
-            this.btnAddEvent.Font = new Font("Tahoma", 9.75F, FontStyle.Regular, GraphicsUnit.Point);
-            this.btnAddEvent.ForeColor = Color.White;
-            this.btnAddEvent.HoverColor = Color.FromArgb(0, 89, 184);
-            this.btnAddEvent.Icon = null;
-            this.btnAddEvent.Location = new Point(6, 7);
-            this.btnAddEvent.Name = "btnAddEvent";
-            this.btnAddEvent.Progress = 0;
-            this.btnAddEvent.ProgressColor = Color.FromArgb(0, 46, 94);
-            this.btnAddEvent.Size = new Size(165, 30);
-            this.btnAddEvent.TabIndex = 6;
-            this.btnAddEvent.Text = "+ Event";
-            this.btnAddEvent.UseMnemonic = false;
-            this.btnAddEvent.UseVisualStyleBackColor = false;
-            this.btnAddEvent.Click += new EventHandler(this.BtnAddEvent_Click);
+            btnAddEvent.BorderRadius = 8;
+            btnAddEvent.Cursor = Cursors.Hand;
+            btnAddEvent.FlatAppearance.BorderSize = 0;
+            btnAddEvent.FlatStyle = FlatStyle.Flat;
+            btnAddEvent.Font = new Font("Tahoma", 12F);
+            btnAddEvent.ForeColor = Color.White;
+            btnAddEvent.HoverColor = Color.FromArgb(0, 89, 184);
+            btnAddEvent.Icon = null;
+            btnAddEvent.Location = new Point(6, 7);
+            btnAddEvent.Name = "btnAddEvent";
+            btnAddEvent.Progress = 0;
+            btnAddEvent.ProgressColor = Color.FromArgb(0, 46, 94);
+            btnAddEvent.Size = new Size(165, 42);
+            btnAddEvent.TabIndex = 6;
+            btnAddEvent.Text = "+ Event";
+            btnAddEvent.UseMnemonic = false;
+            btnAddEvent.UseVisualStyleBackColor = false;
+            btnAddEvent.UseWindowsAccentColor = true;
+            btnAddEvent.WriteProgress = true;
+            btnAddEvent.Click += BtnAddEvent_Click;
             // 
             // flowLayoutPanel1
             // 
-            this.flowLayoutPanel1.BackColor = Color.FromArgb(65, 65, 65);
-            this.flowLayoutPanel1.Controls.Add(this.eventsList);
-            this.flowLayoutPanel1.Controls.Add(this.btnAddEvent);
-            this.flowLayoutPanel1.Dock = DockStyle.Fill;
-            this.flowLayoutPanel1.Location = new Point(5, 5);
-            this.flowLayoutPanel1.Name = "flowLayoutPanel1";
-            this.flowLayoutPanel1.Padding = new Padding(3);
-            this.flowLayoutPanel1.Size = new Size(869, 531);
-            this.flowLayoutPanel1.TabIndex = 7;
+            flowLayoutPanel1.BackColor = Color.FromArgb(65, 65, 65);
+            flowLayoutPanel1.Controls.Add(eventsList);
+            flowLayoutPanel1.Controls.Add(btnAddEvent);
+            flowLayoutPanel1.Dock = DockStyle.Fill;
+            flowLayoutPanel1.Location = new Point(5, 5);
+            flowLayoutPanel1.Name = "flowLayoutPanel1";
+            flowLayoutPanel1.Padding = new Padding(3);
+            flowLayoutPanel1.Size = new Size(869, 531);
+            flowLayoutPanel1.TabIndex = 7;
             // 
             // EventSelector
             // 
-            
-            this.AutoScaleMode = AutoScaleMode.Dpi;
-            this.BackColor = Color.FromArgb(65, 65, 65);
-            this.Controls.Add(this.flowLayoutPanel1);
-            this.Font = new Font("Tahoma", 9F, FontStyle.Regular, GraphicsUnit.Point);
-            this.ForeColor = Color.White;
-            this.Name = "EventSelector";
-            this.Padding = new Padding(5);
-            this.Size = new Size(879, 541);
-            this.flowLayoutPanel1.ResumeLayout(false);
-            this.flowLayoutPanel1.PerformLayout();
-            this.ResumeLayout(false);
+            AutoScaleDimensions = new SizeF(144F, 144F);
+            AutoScaleMode = AutoScaleMode.Dpi;
+            BackColor = Color.FromArgb(65, 65, 65);
+            Controls.Add(flowLayoutPanel1);
+            Font = new Font("Tahoma", 9F);
+            ForeColor = Color.White;
+            Name = "EventSelector";
+            Padding = new Padding(5);
+            Size = new Size(879, 541);
+            flowLayoutPanel1.ResumeLayout(false);
+            flowLayoutPanel1.PerformLayout();
+            ResumeLayout(false);
 
         }
 

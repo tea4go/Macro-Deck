@@ -10,12 +10,12 @@ namespace SuchByte.MacroDeck.GUI.CustomControls.ButtonEditor
 {
     partial class EventItem
     {
-        /// <summary> 
+        /// <summary>
         /// Erforderliche Designervariable.
         /// </summary>
         private IContainer components = null;
 
-        /// <summary> 
+        /// <summary>
         /// Verwendete Ressourcen bereinigen.
         /// </summary>
         /// <param name="disposing">True, wenn verwaltete Ressourcen gelöscht werden sollen; andernfalls False.</param>
@@ -38,207 +38,197 @@ namespace SuchByte.MacroDeck.GUI.CustomControls.ButtonEditor
 
         #region Vom Komponenten-Designer generierter Code
 
-        /// <summary> 
-        /// Erforderliche Methode für die Designerunterstützung. 
+        /// <summary>
+        /// Erforderliche Methode für die Designerunterstützung.
         /// Der Inhalt der Methode darf nicht mit dem Code-Editor geändert werden.
         /// </summary>
         private void InitializeComponent()
         {
-            this.components = new Container();
-            this.eventBox = new RoundedComboBox();
-            this.lblTrigger = new Label();
-            this.btnRemove = new ButtonPrimary();
-            this.addItemContextMenu = new ContextMenuStrip(this.components);
-            this.menuItemAction = new ToolStripMenuItem();
-            this.menuItemCondition = new ToolStripMenuItem();
-            this.menuItemDelay = new ToolStripMenuItem();
-            this.btnAdd = new PictureButton();
-            this.actionsList = new FlowLayoutPanel();
-            this.flowLayoutPanel1 = new FlowLayoutPanel();
-            this.eventParameter = new RoundedComboBox();
-            this.addItemContextMenu.SuspendLayout();
-            ((ISupportInitialize)(this.btnAdd)).BeginInit();
-            this.flowLayoutPanel1.SuspendLayout();
-            this.SuspendLayout();
-            //
+            components = new Container();
+            eventBox = new RoundedComboBox();
+            lblTrigger = new Label();
+            btnRemove = new ButtonPrimary();
+            addItemContextMenu = new ContextMenuStrip(components);
+            menuItemAction = new ToolStripMenuItem();
+            menuItemCondition = new ToolStripMenuItem();
+            menuItemDelay = new ToolStripMenuItem();
+            btnAdd = new PictureButton();
+            actionsList = new FlowLayoutPanel();
+            flowLayoutPanel1 = new FlowLayoutPanel();
+            eventParameter = new RoundedComboBox();
+            addItemContextMenu.SuspendLayout();
+            ((ISupportInitialize)btnAdd).BeginInit();
+            flowLayoutPanel1.SuspendLayout();
+            SuspendLayout();
+            // 
             // eventBox
-            //
-            this.eventBox.BackColor = Color.FromArgb(65, 65, 65);
-            this.eventBox.Cursor = Cursors.Hand;
-            this.eventBox.DropDownStyle = ComboBoxStyle.DropDownList;
-            this.eventBox.Font = new Font("Tahoma", 9.75F, FontStyle.Regular, GraphicsUnit.Point);
-            this.eventBox.Icon = null;
-            this.eventBox.Location = new Point(108, 2);
-            this.eventBox.Margin = new Padding(4, 5, 4, 5);
-            this.eventBox.Name = "eventBox";
-            this.eventBox.Padding = new Padding(8, 2, 8, 2);
-            this.eventBox.SelectedIndex = -1;
-            this.eventBox.SelectedItem = null;
-            this.eventBox.Size = new Size(350, 28);
-            this.eventBox.TabIndex = 7;
-            this.eventBox.SelectedIndexChanged += new EventHandler(this.EventBox_SelectedIndexChanged);
-            //
+            // 
+            eventBox.BackColor = Color.FromArgb(65, 65, 65);
+            eventBox.Cursor = Cursors.Hand;
+            eventBox.DropDownStyle = ComboBoxStyle.DropDownList;
+            eventBox.Font = new Font("Tahoma", 9.75F);
+            eventBox.Icon = null;
+            eventBox.Location = new Point(108, 15);
+            eventBox.Margin = new Padding(4, 5, 4, 5);
+            eventBox.Name = "eventBox";
+            eventBox.SelectedIndex = -1;
+            eventBox.SelectedItem = null;
+            eventBox.Size = new Size(350, 42);
+            eventBox.TabIndex = 7;
+            eventBox.SelectedIndexChanged += EventBox_SelectedIndexChanged;
+            // 
             // lblTrigger
-            //
-            this.lblTrigger.Font = new Font("Tahoma", 9.75F, FontStyle.Regular, GraphicsUnit.Point);
-            this.lblTrigger.Location = new Point(9, 2);
-            this.lblTrigger.Name = "lblTrigger";
-            this.lblTrigger.Size = new Size(91, 28);
-            this.lblTrigger.TabIndex = 6;
-            this.lblTrigger.Text = "Trigger";
-            this.lblTrigger.TextAlign = ContentAlignment.MiddleLeft;
-            this.lblTrigger.UseMnemonic = false;
-            //
+            // 
+            lblTrigger.Font = new Font("Tahoma", 9.75F);
+            lblTrigger.Location = new Point(9, 22);
+            lblTrigger.Name = "lblTrigger";
+            lblTrigger.Size = new Size(91, 28);
+            lblTrigger.TabIndex = 6;
+            lblTrigger.Text = "Trigger";
+            lblTrigger.TextAlign = ContentAlignment.MiddleLeft;
+            lblTrigger.UseMnemonic = false;
+            // 
             // btnRemove
-            //
-            this.btnRemove.Anchor = ((AnchorStyles)((AnchorStyles.Top | AnchorStyles.Right)));
-            this.btnRemove.BorderRadius = 8;
-            this.btnRemove.Cursor = Cursors.Hand;
-            this.btnRemove.FlatAppearance.BorderSize = 0;
-            this.btnRemove.FlatStyle = FlatStyle.Flat;
-            this.btnRemove.Font = new Font("Tahoma", 9.75F, FontStyle.Regular, GraphicsUnit.Point);
-            this.btnRemove.ForeColor = Color.White;
-            this.btnRemove.HoverColor = Color.FromArgb(0, 89, 184);
-            this.btnRemove.Icon = Resources.Delete_Normal;
-            this.btnRemove.Location = new Point(810, 0);
-            this.btnRemove.Name = "btnRemove";
-            this.btnRemove.Progress = 0;
-            this.btnRemove.ProgressColor = Color.FromArgb(0, 46, 94);
-            this.btnRemove.Size = new Size(35, 35);
-            this.btnRemove.TabIndex = 2;
-            this.btnRemove.TabStop = false;
-            this.btnRemove.Text = "";
-            this.btnRemove.UseMnemonic = false;
-            this.btnRemove.UseVisualStyleBackColor = false;
-            this.btnRemove.UseWindowsAccentColor = true;
-            this.btnRemove.Click += new EventHandler(this.BtnRemove_Click);
+            // 
+            btnRemove.BorderRadius = 8;
+            btnRemove.Cursor = Cursors.Hand;
+            btnRemove.FlatAppearance.BorderSize = 0;
+            btnRemove.FlatStyle = FlatStyle.Flat;
+            btnRemove.Font = new Font("Tahoma", 9.75F);
+            btnRemove.ForeColor = Color.White;
+            btnRemove.HoverColor = Color.FromArgb(0, 89, 184);
+            btnRemove.Icon = Resources.Delete_Normal;
+            btnRemove.Location = new Point(812, 18);
+            btnRemove.Name = "btnRemove";
+            btnRemove.Progress = 0;
+            btnRemove.ProgressColor = Color.FromArgb(0, 46, 94);
+            btnRemove.Size = new Size(35, 37);
+            btnRemove.TabIndex = 2;
+            btnRemove.TabStop = false;
+            btnRemove.UseMnemonic = false;
+            btnRemove.UseVisualStyleBackColor = false;
+            btnRemove.UseWindowsAccentColor = true;
+            btnRemove.WriteProgress = true;
+            btnRemove.Click += BtnRemove_Click;
             // 
             // addItemContextMenu
             // 
-            this.addItemContextMenu.BackColor = Color.FromArgb(45, 45, 45);
-            this.addItemContextMenu.Font = new Font("Tahoma", 14.25F, FontStyle.Regular, GraphicsUnit.Point);
-            this.addItemContextMenu.Items.AddRange(new ToolStripItem[] {
-            this.menuItemAction,
-            this.menuItemCondition,
-            this.menuItemDelay});
-            this.addItemContextMenu.LayoutStyle = ToolStripLayoutStyle.Table;
-            this.addItemContextMenu.Name = "addItemContextMenu";
-            this.addItemContextMenu.ShowImageMargin = false;
-            this.addItemContextMenu.Size = new Size(134, 88);
+            addItemContextMenu.BackColor = Color.FromArgb(45, 45, 45);
+            addItemContextMenu.Font = new Font("Tahoma", 14.25F);
+            addItemContextMenu.ImageScalingSize = new Size(24, 24);
+            addItemContextMenu.Items.AddRange(new ToolStripItem[] { menuItemAction, menuItemCondition, menuItemDelay });
+            addItemContextMenu.LayoutStyle = ToolStripLayoutStyle.Table;
+            addItemContextMenu.Name = "addItemContextMenu";
+            addItemContextMenu.ShowImageMargin = false;
+            addItemContextMenu.Size = new Size(187, 130);
             // 
             // menuItemAction
             // 
-            this.menuItemAction.ForeColor = Color.White;
-            this.menuItemAction.Name = "menuItemAction";
-            this.menuItemAction.Size = new Size(133, 28);
-            this.menuItemAction.Text = "Action";
-            this.menuItemAction.Click += new EventHandler(this.MenuItemAction_Click);
+            menuItemAction.ForeColor = Color.White;
+            menuItemAction.Name = "menuItemAction";
+            menuItemAction.Size = new Size(186, 42);
+            menuItemAction.Text = "Action";
+            menuItemAction.Click += MenuItemAction_Click;
             // 
             // menuItemCondition
             // 
-            this.menuItemCondition.ForeColor = Color.White;
-            this.menuItemCondition.Name = "menuItemCondition";
-            this.menuItemCondition.Size = new Size(133, 28);
-            this.menuItemCondition.Text = "Condition";
-            this.menuItemCondition.Click += new EventHandler(this.MenuItemCondition_Click);
+            menuItemCondition.ForeColor = Color.White;
+            menuItemCondition.Name = "menuItemCondition";
+            menuItemCondition.Size = new Size(186, 42);
+            menuItemCondition.Text = "Condition";
+            menuItemCondition.Click += MenuItemCondition_Click;
             // 
             // menuItemDelay
             // 
-            this.menuItemDelay.ForeColor = Color.White;
-            this.menuItemDelay.Name = "menuItemDelay";
-            this.menuItemDelay.Size = new Size(133, 28);
-            this.menuItemDelay.Text = "Delay";
-            this.menuItemDelay.Click += new EventHandler(this.MenuItemDelay_Click);
-            //
+            menuItemDelay.ForeColor = Color.White;
+            menuItemDelay.Name = "menuItemDelay";
+            menuItemDelay.Size = new Size(186, 42);
+            menuItemDelay.Text = "Delay";
+            menuItemDelay.Click += MenuItemDelay_Click;
+            // 
             // btnAdd
-            //
-            this.btnAdd.Anchor = AnchorStyles.Left;
-            this.btnAdd.BackColor = Color.Transparent;
-            this.btnAdd.BackgroundImage = Resources.Create_Normal;
-            this.btnAdd.BackgroundImageLayout = ImageLayout.Stretch;
-            this.btnAdd.Cursor = Cursors.Hand;
-            this.btnAdd.Font = new Font("Tahoma", 9.75F, FontStyle.Regular, GraphicsUnit.Point);
-            this.btnAdd.ForeColor = Color.White;
-            this.btnAdd.HoverImage = Resources.Create_Hover;
-            this.btnAdd.Location = new Point(3, 13);
-            // 通过 Margin.Left 让 btnAdd 在 flowLayoutPanel1 内部左偏移，与首行的 eventBox 起点视觉对齐
-            // flowLayoutPanel1.Left=10，eventBox.Left=108，偏移量 = 108-10 = 98
-            this.btnAdd.Margin = new Padding(98, 3, 3, 3);
-            this.btnAdd.Name = "btnAdd";
-            this.btnAdd.Size = new Size(27, 27);
-            this.btnAdd.TabIndex = 9;
-            this.btnAdd.TabStop = false;
-            this.btnAdd.Click += new EventHandler(this.BtnAdd_Click);
+            // 
+            btnAdd.Anchor = AnchorStyles.Left;
+            btnAdd.BackColor = Color.Transparent;
+            btnAdd.BackgroundImage = Resources.Create_Normal;
+            btnAdd.BackgroundImageLayout = ImageLayout.Stretch;
+            btnAdd.Cursor = Cursors.Hand;
+            btnAdd.Font = new Font("Tahoma", 12F);
+            btnAdd.ForeColor = Color.White;
+            btnAdd.HoverImage = Resources.Create_Hover;
+            btnAdd.Location = new Point(5, 15);
+            btnAdd.Margin = new Padding(5);
+            btnAdd.Name = "btnAdd";
+            btnAdd.Size = new Size(45, 48);
+            btnAdd.TabIndex = 9;
+            btnAdd.TabStop = false;
+            btnAdd.Click += BtnAdd_Click;
             // 
             // actionsList
             // 
-            this.actionsList.AutoSize = true;
-            this.actionsList.AutoSizeMode = AutoSizeMode.GrowAndShrink;
-            this.actionsList.Location = new Point(0, 0);
-            this.actionsList.Margin = new Padding(0);
-            this.actionsList.MaximumSize = new Size(840, 0);
-            this.actionsList.MinimumSize = new Size(840, 1);
-            this.actionsList.Name = "actionsList";
-            this.actionsList.Padding = new Padding(0, 0, 0, 10);
-            this.actionsList.Size = new Size(840, 10);
-            this.actionsList.TabIndex = 8;
+            actionsList.AutoSize = true;
+            actionsList.AutoSizeMode = AutoSizeMode.GrowAndShrink;
+            actionsList.Location = new Point(0, 0);
+            actionsList.Margin = new Padding(0);
+            actionsList.MaximumSize = new Size(840, 0);
+            actionsList.MinimumSize = new Size(840, 1);
+            actionsList.Name = "actionsList";
+            actionsList.Padding = new Padding(0, 0, 0, 10);
+            actionsList.Size = new Size(840, 10);
+            actionsList.TabIndex = 8;
             // 
             // flowLayoutPanel1
             // 
-            this.flowLayoutPanel1.AutoSize = true;
-            this.flowLayoutPanel1.AutoSizeMode = AutoSizeMode.GrowAndShrink;
-            this.flowLayoutPanel1.Controls.Add(this.actionsList);
-            this.flowLayoutPanel1.Controls.Add(this.btnAdd);
-            this.flowLayoutPanel1.FlowDirection = FlowDirection.TopDown;
-            this.flowLayoutPanel1.Location = new Point(10, 37);
-            this.flowLayoutPanel1.Margin = new Padding(0);
-            this.flowLayoutPanel1.Name = "flowLayoutPanel1";
-            this.flowLayoutPanel1.Size = new Size(840, 43);
-            this.flowLayoutPanel1.TabIndex = 13;
-            //
+            flowLayoutPanel1.AutoSize = true;
+            flowLayoutPanel1.AutoSizeMode = AutoSizeMode.GrowAndShrink;
+            flowLayoutPanel1.Controls.Add(actionsList);
+            flowLayoutPanel1.Controls.Add(btnAdd);
+            flowLayoutPanel1.FlowDirection = FlowDirection.TopDown;
+            flowLayoutPanel1.Location = new Point(10, 71);
+            flowLayoutPanel1.Margin = new Padding(0);
+            flowLayoutPanel1.Name = "flowLayoutPanel1";
+            flowLayoutPanel1.Size = new Size(840, 68);
+            flowLayoutPanel1.TabIndex = 13;
+            // 
             // eventParameter
-            //
-            this.eventParameter.BackColor = Color.FromArgb(65, 65, 65);
-            this.eventParameter.Cursor = Cursors.Hand;
-            this.eventParameter.DropDownStyle = ComboBoxStyle.DropDownList;
-            this.eventParameter.Font = new Font("Tahoma", 9.75F, FontStyle.Regular, GraphicsUnit.Point);
-            this.eventParameter.Icon = null;
-            this.eventParameter.Location = new Point(466, 2);
-            this.eventParameter.Margin = new Padding(4, 5, 4, 5);
-            this.eventParameter.Name = "eventParameter";
-            this.eventParameter.Padding = new Padding(8, 2, 8, 2);
-            this.eventParameter.SelectedIndex = -1;
-            this.eventParameter.SelectedItem = null;
-            this.eventParameter.Size = new Size(348, 28);
-            this.eventParameter.TabIndex = 14;
+            // 
+            eventParameter.BackColor = Color.FromArgb(65, 65, 65);
+            eventParameter.Cursor = Cursors.Hand;
+            eventParameter.DropDownStyle = ComboBoxStyle.DropDownList;
+            eventParameter.Font = new Font("Tahoma", 9.75F);
+            eventParameter.Icon = null;
+            eventParameter.Location = new Point(466, 15);
+            eventParameter.Margin = new Padding(4, 5, 4, 5);
+            eventParameter.Name = "eventParameter";
+            eventParameter.SelectedIndex = -1;
+            eventParameter.SelectedItem = null;
+            eventParameter.Size = new Size(348, 42);
+            eventParameter.TabIndex = 14;
             // 
             // EventItem
-            //
-
-            this.AutoScaleDimensions = new SizeF(144F, 144F);
-            this.AutoScaleMode = AutoScaleMode.Dpi;
-            this.AutoSize = true;
-            this.AutoSizeMode = AutoSizeMode.GrowAndShrink;
-            this.BackColor = Color.FromArgb(32, 32, 32);
-            this.Controls.Add(this.eventParameter);
-            this.Controls.Add(this.flowLayoutPanel1);
-            this.Controls.Add(this.btnRemove);
-            this.Controls.Add(this.eventBox);
-            this.Controls.Add(this.lblTrigger);
-            this.Font = new Font("Tahoma", 9F, FontStyle.Regular, GraphicsUnit.Point);
-            this.ForeColor = Color.White;
-            this.Margin = new Padding(0, 3, 0, 3);
-            this.MaximumSize = new Size(850, 0);
-            this.MinimumSize = new Size(850, 84);
-            this.Name = "EventItem";
-            this.Size = new Size(850, 84);
-            this.Load += new EventHandler(this.EventItem_Load);
-            this.addItemContextMenu.ResumeLayout(false);
-            ((ISupportInitialize)(this.btnAdd)).EndInit();
-            this.flowLayoutPanel1.ResumeLayout(false);
-            this.flowLayoutPanel1.PerformLayout();
-            this.ResumeLayout(false);
-            this.PerformLayout();
+            // 
+            AutoScaleDimensions = new SizeF(144F, 144F);
+            AutoScaleMode = AutoScaleMode.Dpi;
+            AutoSize = true;
+            BackColor = Color.FromArgb(32, 32, 32);
+            Controls.Add(eventParameter);
+            Controls.Add(flowLayoutPanel1);
+            Controls.Add(btnRemove);
+            Controls.Add(eventBox);
+            Controls.Add(lblTrigger);
+            Font = new Font("Tahoma", 9F);
+            ForeColor = Color.White;
+            Margin = new Padding(0, 3, 0, 3);
+            MinimumSize = new Size(0, 84);
+            Name = "EventItem";
+            Size = new Size(850, 149);
+            Load += EventItem_Load;
+            addItemContextMenu.ResumeLayout(false);
+            ((ISupportInitialize)btnAdd).EndInit();
+            flowLayoutPanel1.ResumeLayout(false);
+            flowLayoutPanel1.PerformLayout();
+            ResumeLayout(false);
+            PerformLayout();
 
         }
 

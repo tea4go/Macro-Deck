@@ -597,6 +597,9 @@ public partial class ButtonEditor : DialogForm
     private void SetSelector(Control control)
     {
         selectorPanel.Controls.Clear();
+        // 让 EventSelector / ActionSelectorOnPress 撑满 selectorPanel 可用区域，
+        // 后续 EventItem/ActionItem 才有机会跟随宽度扩展
+        control.Dock = DockStyle.Fill;
         selectorPanel.Controls.Add(control);
     }
 
