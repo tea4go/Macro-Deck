@@ -92,7 +92,7 @@ public partial class InstalledExtensionsView : UserControl
                 var macroDeckPlugin = extension.ExtensionObject as MacroDeckPlugin;
                 ApplyPluginStatus(card, macroDeckPlugin, updateAvailable);
                 card.Title = macroDeckPlugin.Name;
-                card.Subtitle = $"{LanguageManager.Strings.InstalledVersion}: {macroDeckPlugin.Version}";
+                card.Subtitle = $"{macroDeckPlugin.Version}";
                 card.SearchText = $"{macroDeckPlugin.Name} {macroDeckPlugin.Author}".ToLowerInvariant();
                 var pluginIcon = macroDeckPlugin.PluginIcon ?? Resources.Icon;
                 card.DisposableIcon = false;
@@ -106,7 +106,7 @@ public partial class InstalledExtensionsView : UserControl
                     : LanguageManager.Strings.Enabled;
                 card.StatusColor = updateAvailable ? Color.White : Color.FromArgb(0, 192, 0);
                 card.Title = iconPack.Name;
-                card.Subtitle = $"{LanguageManager.Strings.InstalledVersion}: {iconPack.Version}";
+                card.Subtitle = $"{iconPack.Version}";
                 card.SearchText = iconPack.Name.ToLowerInvariant();
                 card.DisposableIcon = true;
                 card.LoadIconAsync = _ => Task.Run<Image>(() => LoadIconPackPreview(iconPack));
