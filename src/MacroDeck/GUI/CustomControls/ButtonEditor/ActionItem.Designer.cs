@@ -141,11 +141,10 @@ namespace SuchByte.MacroDeck.GUI.CustomControls.ButtonEditor
             panelEdit.Controls.Add(btnEdit);
             panelEdit.Controls.Add(btnDown);
             panelEdit.Controls.Add(btnUp);
-            panelEdit.Dock = DockStyle.Right;
             panelEdit.FlowDirection = FlowDirection.RightToLeft;
             panelEdit.Location = new Point(1239, 2);
             panelEdit.Name = "panelEdit";
-            panelEdit.Size = new Size(121, 46);
+            panelEdit.Size = new Size(121, 32);
             panelEdit.TabIndex = 6;
             // 
             // lblAction
@@ -178,7 +177,6 @@ namespace SuchByte.MacroDeck.GUI.CustomControls.ButtonEditor
             flowLayoutPanel1.BackColor = Color.FromArgb(218, 107, 138);
             flowLayoutPanel1.Controls.Add(panel1);
             flowLayoutPanel1.Controls.Add(lblConfigurationSummary);
-            flowLayoutPanel1.Dock = DockStyle.Fill;
             flowLayoutPanel1.Location = new Point(2, 2);
             flowLayoutPanel1.Margin = new Padding(0);
             flowLayoutPanel1.Name = "flowLayoutPanel1";

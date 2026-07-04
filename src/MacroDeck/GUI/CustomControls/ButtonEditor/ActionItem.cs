@@ -38,8 +38,12 @@ public partial class ActionItem : UserControl, IActionConditionItem
     }
 
     /// <summary>
-    /// 响应式布局：panelEdit 靠右对齐，flowLayoutPanel1 填满其左侧；
-    /// 同时确保高度能容纳两行标签（插件名 + 动作名）。
+    /// 响应式两行布局：
+    ///   [ lblPlugin        ]  [ lblConfigurationSummary ]  [ panelEdit ]
+    ///   [ lblAction        ]
+    /// - panelEdit 靠右
+    /// - flowLayoutPanel1 填满 panelEdit 左侧，内部 panel1（左列两行标签）与
+    ///   lblConfigurationSummary（中列）横向不换行
     /// </summary>
     private void AdjustLayout()
     {
@@ -47,36 +51,46 @@ public partial class ActionItem : UserControl, IActionConditionItem
 
         SuspendLayout();
 
-        // panelEdit 靠右边缘
+        // 左列两行：lblPlugin 顶部，lblAction 紧跟其下方
+        lblPlugin.Top = 8;
+        lblAction.Top = lblPlugin.Bottom + 2;
+
+         // panelEdit 靠右边缘
         panelEdit.Left = ClientSize.Width - Padding.Right - panelEdit.Width;
 
-        // flowLayoutPanel1 占满 panelEdit 左侧的所有可用空间
-        var leftEdge = flowLayoutPanel1.Left;
-        var newFlowWidth = panelEdit.Left - leftEdge - gap;
+        // flowLayoutPanel1 占满 panelEdit 左侧所有空间
+        var newFlowWidth = panelEdit.Left - flowLayoutPanel1.Left - gap;
         if (newFlowWidth > 0 && flowLayoutPanel1.Width != newFlowWidth)
         {
             flowLayoutPanel1.Width = newFlowWidth;
         }
 
-        // lblConfigurationSummary 跟随 flowLayoutPanel1 内部宽度
-        var summaryWidth = flowLayoutPanel1.ClientSize.Width - gap;
+        // 关键：让 panel1 与 lblConfigurationSummary 横向排列，不换行
+        flowLayoutPanel1.WrapContents = false;
+
+        // lblConfigurationSummary 吃掉 panel1 右侧的剩余空间，高度与 panel1 一致
+        var summaryWidth = flowLayoutPanel1.ClientSize.Width
+                           - panel1.Width - panel1.Margin.Horizontal
+                           - lblConfigurationSummary.Margin.Horizontal;
         if (summaryWidth > 0 && lblConfigurationSummary.Width != summaryWidth)
         {
             lblConfigurationSummary.Width = summaryWidth;
         }
+        if (lblConfigurationSummary.Height != panel1.Height)
+        {
+            lblConfigurationSummary.Height = panel1.Height;
+        }
 
-        // 确保高度足够容纳 panel1（两行标签）+ Padding
-        var minHeight = Padding.Vertical + Math.Max(panel1.Height + lblConfigurationSummary.Height, panelEdit.Height) + gap;
+        // ActionItem 高度容纳 panel1 与 panelEdit 中的较高者
+        var contentHeight = Math.Max(panel1.Height, panelEdit.Height);
+        var minHeight = Padding.Vertical + contentHeight + gap;
         if (Height < minHeight)
         {
             Height = minHeight;
         }
 
-        lblPlugin.Top = 10;
-        lblAction.Top = minHeight / 2;
-
-        // panelEdit 在自身行内垂直居中
-        panelEdit.Top = Padding.Top + (panel1.Height - panelEdit.Height) / 2;
+        // panelEdit 相对 ActionItem 可用高度垂直居中
+        panelEdit.Top = Padding.Top + (Height - Padding.Vertical - panelEdit.Height) / 2;
         if (panelEdit.Top < Padding.Top)
         {
             panelEdit.Top = Padding.Top;
