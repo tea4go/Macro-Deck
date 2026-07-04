@@ -1,4 +1,5 @@
 ﻿using SuchByte.MacroDeck.Language;
+using SuchByte.MacroDeck.Utils;
 
 namespace SuchByte.MacroDeck.GUI.CustomControls.ButtonEditor;
 
@@ -12,6 +13,17 @@ public partial class EventSelector : RoundedUserControl
         this.actionButton = actionButton;
         InitializeComponent();
         btnAddEvent.Text = "+ " + LanguageManager.Strings.Event;
+    }
+
+    /// <summary>
+    /// EventSelector 是在 ButtonEditor_Shown 里动态实例化的，晚于 DialogForm.OnLoad 递归
+    /// 应用字体的时机，所以此处必须自行调 FontManager.Apply 把配置字体递归应用到 btnAddEvent
+    /// 等静态子控件以及后续加入的 EventItem。
+    /// </summary>
+    protected override void OnLoad(EventArgs e)
+    {
+        base.OnLoad(e);
+        FontManager.Apply(this);
     }
 
     public List<EventItem> EventItems()

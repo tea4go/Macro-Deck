@@ -47,8 +47,7 @@ namespace SuchByte.MacroDeck.GUI.CustomControls.ButtonEditor
             this.components = new Container();
             this.eventBox = new RoundedComboBox();
             this.lblTrigger = new Label();
-            this.panelEdit = new FlowLayoutPanel();
-            this.btnRemove = new PictureButton();
+            this.btnRemove = new ButtonPrimary();
             this.addItemContextMenu = new ContextMenuStrip(this.components);
             this.menuItemAction = new ToolStripMenuItem();
             this.menuItemCondition = new ToolStripMenuItem();
@@ -57,8 +56,6 @@ namespace SuchByte.MacroDeck.GUI.CustomControls.ButtonEditor
             this.actionsList = new FlowLayoutPanel();
             this.flowLayoutPanel1 = new FlowLayoutPanel();
             this.eventParameter = new RoundedComboBox();
-            this.panelEdit.SuspendLayout();
-            ((ISupportInitialize)(this.btnRemove)).BeginInit();
             this.addItemContextMenu.SuspendLayout();
             ((ISupportInitialize)(this.btnAdd)).BeginInit();
             this.flowLayoutPanel1.SuspendLayout();
@@ -92,31 +89,28 @@ namespace SuchByte.MacroDeck.GUI.CustomControls.ButtonEditor
             this.lblTrigger.TextAlign = ContentAlignment.MiddleLeft;
             this.lblTrigger.UseMnemonic = false;
             //
-            // panelEdit
-            //
-            this.panelEdit.Controls.Add(this.btnRemove);
-            this.panelEdit.FlowDirection = FlowDirection.RightToLeft;
-            this.panelEdit.Location = new Point(818, 2);
-            this.panelEdit.Name = "panelEdit";
-            this.panelEdit.Size = new Size(30, 26);
-            this.panelEdit.TabIndex = 12;
-            // 
             // btnRemove
-            // 
+            //
             this.btnRemove.Anchor = ((AnchorStyles)((AnchorStyles.Top | AnchorStyles.Right)));
-            this.btnRemove.BackColor = Color.Transparent;
-            this.btnRemove.BackgroundImage = Resources.Delete_Normal;
-            this.btnRemove.BackgroundImageLayout = ImageLayout.Stretch;
+            this.btnRemove.BorderRadius = 8;
             this.btnRemove.Cursor = Cursors.Hand;
+            this.btnRemove.FlatAppearance.BorderSize = 0;
+            this.btnRemove.FlatStyle = FlatStyle.Flat;
             this.btnRemove.Font = new Font("Tahoma", 9.75F, FontStyle.Regular, GraphicsUnit.Point);
             this.btnRemove.ForeColor = Color.White;
-            this.btnRemove.HoverImage = Resources.Delete_Hover;
-            this.btnRemove.Location = new Point(3, 0);
-            this.btnRemove.Margin = new Padding(2, 0, 2, 0);
+            this.btnRemove.HoverColor = Color.FromArgb(0, 89, 184);
+            this.btnRemove.Icon = Resources.Delete_Normal;
+            this.btnRemove.Location = new Point(810, 0);
             this.btnRemove.Name = "btnRemove";
-            this.btnRemove.Size = new Size(25, 25);
+            this.btnRemove.Progress = 0;
+            this.btnRemove.ProgressColor = Color.FromArgb(0, 46, 94);
+            this.btnRemove.Size = new Size(35, 35);
             this.btnRemove.TabIndex = 2;
             this.btnRemove.TabStop = false;
+            this.btnRemove.Text = "";
+            this.btnRemove.UseMnemonic = false;
+            this.btnRemove.UseVisualStyleBackColor = false;
+            this.btnRemove.UseWindowsAccentColor = true;
             this.btnRemove.Click += new EventHandler(this.BtnRemove_Click);
             // 
             // addItemContextMenu
@@ -155,9 +149,9 @@ namespace SuchByte.MacroDeck.GUI.CustomControls.ButtonEditor
             this.menuItemDelay.Size = new Size(133, 28);
             this.menuItemDelay.Text = "Delay";
             this.menuItemDelay.Click += new EventHandler(this.MenuItemDelay_Click);
-            // 
+            //
             // btnAdd
-            // 
+            //
             this.btnAdd.Anchor = AnchorStyles.Left;
             this.btnAdd.BackColor = Color.Transparent;
             this.btnAdd.BackgroundImage = Resources.Create_Normal;
@@ -167,6 +161,9 @@ namespace SuchByte.MacroDeck.GUI.CustomControls.ButtonEditor
             this.btnAdd.ForeColor = Color.White;
             this.btnAdd.HoverImage = Resources.Create_Hover;
             this.btnAdd.Location = new Point(3, 13);
+            // 通过 Margin.Left 让 btnAdd 在 flowLayoutPanel1 内部左偏移，与首行的 eventBox 起点视觉对齐
+            // flowLayoutPanel1.Left=10，eventBox.Left=108，偏移量 = 108-10 = 98
+            this.btnAdd.Margin = new Padding(98, 3, 3, 3);
             this.btnAdd.Name = "btnAdd";
             this.btnAdd.Size = new Size(27, 27);
             this.btnAdd.TabIndex = 9;
@@ -216,15 +213,16 @@ namespace SuchByte.MacroDeck.GUI.CustomControls.ButtonEditor
             this.eventParameter.TabIndex = 14;
             // 
             // EventItem
-            // 
-            
+            //
+
+            this.AutoScaleDimensions = new SizeF(144F, 144F);
             this.AutoScaleMode = AutoScaleMode.Dpi;
             this.AutoSize = true;
             this.AutoSizeMode = AutoSizeMode.GrowAndShrink;
             this.BackColor = Color.FromArgb(32, 32, 32);
             this.Controls.Add(this.eventParameter);
             this.Controls.Add(this.flowLayoutPanel1);
-            this.Controls.Add(this.panelEdit);
+            this.Controls.Add(this.btnRemove);
             this.Controls.Add(this.eventBox);
             this.Controls.Add(this.lblTrigger);
             this.Font = new Font("Tahoma", 9F, FontStyle.Regular, GraphicsUnit.Point);
@@ -235,8 +233,6 @@ namespace SuchByte.MacroDeck.GUI.CustomControls.ButtonEditor
             this.Name = "EventItem";
             this.Size = new Size(850, 84);
             this.Load += new EventHandler(this.EventItem_Load);
-            this.panelEdit.ResumeLayout(false);
-            ((ISupportInitialize)(this.btnRemove)).EndInit();
             this.addItemContextMenu.ResumeLayout(false);
             ((ISupportInitialize)(this.btnAdd)).EndInit();
             this.flowLayoutPanel1.ResumeLayout(false);
@@ -250,8 +246,7 @@ namespace SuchByte.MacroDeck.GUI.CustomControls.ButtonEditor
 
         private RoundedComboBox eventBox;
         private Label lblTrigger;
-        private FlowLayoutPanel panelEdit;
-        private PictureButton btnRemove;
+        private ButtonPrimary btnRemove;
         private ContextMenuStrip addItemContextMenu;
         private ToolStripMenuItem menuItemAction;
         private ToolStripMenuItem menuItemCondition;

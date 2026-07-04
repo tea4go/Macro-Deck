@@ -50,8 +50,38 @@ public partial class EventItem : UserControl
         Utils.FontManager.Apply(this);
         Logger.Information("EventItem 字体应用完成。lblTrigger=[{LblTrigger}], eventBox=[{EventBox}]",
             lblTrigger.Font, eventBox.Font);
+        AdjustHeaderLayout();
         LoadEvents();
         RefreshActions();
+    }
+
+    /// <summary>
+    /// 精确排列首行控件："触发"标签 → 事件下拉框 → 参数下拉框 → 删除按钮。
+    /// Designer 里的坐标在不同 DPI baseline 下会被自动缩放，容易与实际渲染宽度不匹配；
+    /// 这里根据当前 Width 动态计算，把中间空间均分给两个下拉框，删除按钮锚右。
+    /// </summary>
+    private void AdjustHeaderLayout()
+    {
+        const int leftPad = 9;
+        const int rightPad = 5;
+        const int gap = 8;
+
+        // "触发"标签左对齐，宽度保持 Designer 值
+        lblTrigger.Left = leftPad;
+
+        // 删除按钮锚在容器右边缘
+        panelEdit.Left = Width - panelEdit.Width - rightPad;
+
+        // 两个下拉框均分中间可用空间
+        var middleStart = lblTrigger.Right + gap;
+        var middleEnd = panelEdit.Left - gap;
+        var comboWidth = Math.Max(0, (middleEnd - middleStart - gap) / 2);
+
+        eventBox.Left = middleStart;
+        eventBox.Width = comboWidth;
+
+        eventParameter.Left = eventBox.Right + gap;
+        eventParameter.Width = comboWidth;
     }
 
 
