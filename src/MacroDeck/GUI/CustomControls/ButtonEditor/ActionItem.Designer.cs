@@ -141,10 +141,11 @@ namespace SuchByte.MacroDeck.GUI.CustomControls.ButtonEditor
             panelEdit.Controls.Add(btnEdit);
             panelEdit.Controls.Add(btnDown);
             panelEdit.Controls.Add(btnUp);
+            panelEdit.Dock = DockStyle.Right;
             panelEdit.FlowDirection = FlowDirection.RightToLeft;
-            panelEdit.Location = new Point(717, 6);
+            panelEdit.Location = new Point(1239, 2);
             panelEdit.Name = "panelEdit";
-            panelEdit.Size = new Size(121, 26);
+            panelEdit.Size = new Size(121, 46);
             panelEdit.TabIndex = 6;
             // 
             // lblAction
@@ -174,18 +175,20 @@ namespace SuchByte.MacroDeck.GUI.CustomControls.ButtonEditor
             // 
             // flowLayoutPanel1
             // 
+            flowLayoutPanel1.BackColor = Color.FromArgb(218, 107, 138);
             flowLayoutPanel1.Controls.Add(panel1);
             flowLayoutPanel1.Controls.Add(lblConfigurationSummary);
-            flowLayoutPanel1.Dock = DockStyle.Left;
+            flowLayoutPanel1.Dock = DockStyle.Fill;
             flowLayoutPanel1.Location = new Point(2, 2);
             flowLayoutPanel1.Margin = new Padding(0);
             flowLayoutPanel1.Name = "flowLayoutPanel1";
-            flowLayoutPanel1.Size = new Size(713, 46);
+            flowLayoutPanel1.Size = new Size(1237, 46);
             flowLayoutPanel1.TabIndex = 9;
             // 
             // lblConfigurationSummary
             // 
-            lblConfigurationSummary.Location = new Point(3, 49);
+            lblConfigurationSummary.Anchor = AnchorStyles.None;
+            lblConfigurationSummary.Location = new Point(354, 3);
             lblConfigurationSummary.Name = "lblConfigurationSummary";
             lblConfigurationSummary.Size = new Size(481, 43);
             lblConfigurationSummary.TabIndex = 9;
@@ -205,7 +208,7 @@ namespace SuchByte.MacroDeck.GUI.CustomControls.ButtonEditor
             Margin = new Padding(0, 3, 0, 3);
             Name = "ActionItem";
             Padding = new Padding(2);
-            Size = new Size(842, 50);
+            Size = new Size(1362, 50);
             Load += ActionItem_Load;
             ((ISupportInitialize)btnRemove).EndInit();
             ((ISupportInitialize)btnEdit).EndInit();
