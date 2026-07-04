@@ -226,6 +226,18 @@ public static class VariableManager
         OnVariableChanged?.Invoke(variable, EventArgs.Empty);
     }
 
+    /// <summary>
+    /// 供插件调用：更新变量说明字段（会自动应用变量名规范化）。
+    /// 若变量不存在则忽略——先调用 SetValue 建立变量，再调用本方法设置说明。
+    /// </summary>
+    /// <param name="plugin">插件实例</param>
+    /// <param name="name">变量名（未规范化时也可传入，会自动做 ConvertNameString）</param>
+    /// <param name="description">说明文本；传 null 视作空字符串</param>
+    public static void SetDescription(MacroDeckPlugin plugin, string name, string description)
+    {
+        UpdateDescription(ConvertNameString(name), description);
+    }
+
     [Obsolete("Use TemplateManager.RenderTemplate")]
     public static string RenderTemplate(string template)
     {
