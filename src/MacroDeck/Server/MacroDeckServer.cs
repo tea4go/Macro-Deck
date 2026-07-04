@@ -282,6 +282,22 @@ public static class MacroDeckServer
                 // 客户端请求获取所有按钮数据
                 Task.Run(() => { SendAllButtons(macroDeckClient); });
                 break;
+
+            case JsonMethod.SEND_TEXT:
+                var sendTextMessage = responseObject["Message"]?.ToString();
+                if (!string.IsNullOrEmpty(sendTextMessage))
+                {
+                    Task.Run(() => TextInjectionHelper.TypeText(sendTextMessage));
+                }
+                break;
+
+            case JsonMethod.SEND_TEXT_CLIPBOARD:
+                var sendClipboardMessage = responseObject["Message"]?.ToString();
+                if (!string.IsNullOrEmpty(sendClipboardMessage))
+                {
+                    Task.Run(() => TextInjectionHelper.PasteText(sendClipboardMessage));
+                }
+                break;
         }
     }
 

@@ -33,5 +33,9 @@ public enum JsonMethod
     /// <summary>获取已安装的插件列表</summary>
     GET_INSTALLED_PLUGINS,
     /// <summary>获取已安装的图标包列表</summary>
-    GET_INSTALLED_ICON_PACKS
+    GET_INSTALLED_ICON_PACKS,
+    /// <summary>发送文本（模拟键盘逐字输入）</summary>
+    SEND_TEXT,
+    /// <summary>发送文本（通过剪贴板粘贴）</summary>
+    SEND_TEXT_CLIPBOARD
 }
