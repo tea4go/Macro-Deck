@@ -142,10 +142,13 @@ public partial class TemplateEditor : DialogForm
         variablesContextMenu.Items.Clear();
         foreach (var variable in Variables)
         {
+            var hasDesc = !string.IsNullOrWhiteSpace(variable.Description);
             var item = new ToolStripMenuItem
             {
                 ForeColor = Color.White,
-                Text = variable.Name
+                // 展示 "变量名 (描述)"；无描述时仅显示变量名。变量原始名保存在 Tag，供 Click 使用
+                Text = hasDesc ? $"{variable.Name} - ({variable.Description})" : variable.Name,
+                Tag = variable.Name
             };
             item.Click += Item_Click;
             variablesContextMenu.Items.Add(item);
@@ -158,7 +161,8 @@ public partial class TemplateEditor : DialogForm
     private void Item_Click(object? sender, EventArgs e)
     {
         var item = (ToolStripMenuItem)sender!;
-        Insert($"{{{item.Text}}}");
+        var variableName = item.Tag as string ?? item.Text;
+        Insert($"{{{variableName}}}");
     }
 
     private void LblTemplateEngineInfo_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)

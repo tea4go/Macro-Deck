@@ -516,10 +516,13 @@ public partial class ButtonEditor : DialogForm
         variablesContextMenu.Items.Clear();
         foreach (var variable in VariableManager.ListVariables)
         {
+            var hasDesc = !string.IsNullOrWhiteSpace(variable.Description);
             var item = new ToolStripMenuItem
             {
                 ForeColor = Color.White,
-                Text = variable.Name
+                // 展示 "变量名 (描述)"；无描述时仅显示变量名。变量原始名保存在 Tag，供 Click 使用
+                Text = hasDesc ? $"{variable.Name} - ({variable.Description})" : variable.Name,
+                Tag = variable.Name
             };
             item.Click += AddVariableContextMenuItemClick;
             variablesContextMenu.Items.Add(item);
@@ -532,9 +535,11 @@ public partial class ButtonEditor : DialogForm
     private void AddVariableContextMenuItemClick(object sender, EventArgs e)
     {
         var item = (ToolStripMenuItem)sender;
+        var variableName = item.Tag as string ?? item.Text;
+        var placeholder = "{" + variableName + "}";
         var selectionIndex = labelText.SelectionStart;
-        labelText.Text = labelText.Text.Insert(selectionIndex, "{" + item.Text + "}");
-        labelText.SelectionStart = selectionIndex + ("{" + item.Text + "}").Length;
+        labelText.Text = labelText.Text.Insert(selectionIndex, placeholder);
+        labelText.SelectionStart = selectionIndex + placeholder.Length;
     }
 
     private void ListStateBinding_SelectedIndexChanged(object sender, EventArgs e)
