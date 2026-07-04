@@ -7,6 +7,9 @@ namespace SuchByte.MacroDeck.GUI.CustomControls.Variables
 {
     partial class VariableItem
     {
+        // 注意：删除按钮从 PictureButton 改为 ButtonPrimary，风格与编辑按钮 (...) 一致，
+        // 蓝色圆角背景 + Icon 铺满显示白色垃圾桶（Delete_Normal.png 是透明背景）
+
         /// <summary>
         /// Erforderliche Designervariable.
         /// </summary>
@@ -40,13 +43,12 @@ namespace SuchByte.MacroDeck.GUI.CustomControls.Variables
             lblDescription = new Label();
             lblCreator = new Label();
             btnEdit = new ButtonPrimary();
-            btnDelete = new PictureButton();
+            btnDelete = new ButtonPrimary();
             tooltipDesc = new ToolTip(components);
-            ((ISupportInitialize)btnDelete).BeginInit();
             SuspendLayout();
-            // 
+            //
             // lblName
-            // 
+            //
             lblName.BackColor = Color.FromArgb(35, 35, 35);
             lblName.BorderStyle = BorderStyle.None;
             lblName.Font = new Font("Tahoma", 11.25F);
@@ -55,60 +57,60 @@ namespace SuchByte.MacroDeck.GUI.CustomControls.Variables
             lblName.Margin = new Padding(0);
             lblName.Name = "lblName";
             lblName.ReadOnly = true;
-            lblName.Size = new Size(223, 28);
+            lblName.Size = new Size(290, 28);
             lblName.TabIndex = 0;
             lblName.Text = "Name";
-            // 
+            //
             // lblType
-            // 
+            //
             lblType.Font = new Font("Tahoma", 11.25F);
-            lblType.Location = new Point(237, 3);
+            lblType.Location = new Point(304, 3);
             lblType.Name = "lblType";
             lblType.Size = new Size(114, 40);
             lblType.TabIndex = 1;
             lblType.Text = "Type";
             lblType.TextAlign = ContentAlignment.MiddleLeft;
             lblType.UseMnemonic = false;
-            // 
+            //
             // lblValue
-            // 
+            //
             lblValue.Font = new Font("Tahoma", 11.25F);
-            lblValue.Location = new Point(357, 5);
+            lblValue.Location = new Point(424, 5);
             lblValue.Name = "lblValue";
             lblValue.Size = new Size(180, 40);
             lblValue.TabIndex = 2;
             lblValue.Text = "Value";
             lblValue.TextAlign = ContentAlignment.MiddleLeft;
             lblValue.UseMnemonic = false;
-            // 
+            //
             // lblDescription
-            // 
+            //
             lblDescription.AutoEllipsis = true;
             lblDescription.Font = new Font("Tahoma", 11.25F);
             lblDescription.ForeColor = Color.Silver;
-            lblDescription.Location = new Point(543, 5);
+            lblDescription.Location = new Point(610, 5);
             lblDescription.Name = "lblDescription";
             lblDescription.Size = new Size(180, 40);
             lblDescription.TabIndex = 3;
             lblDescription.Text = "Desc";
             lblDescription.TextAlign = ContentAlignment.MiddleLeft;
             lblDescription.UseMnemonic = false;
-            // 
+            //
             // lblCreator
-            // 
+            //
             lblCreator.AutoEllipsis = true;
             lblCreator.Font = new Font("Tahoma", 11.25F);
             lblCreator.ForeColor = Color.Silver;
-            lblCreator.Location = new Point(729, 4);
+            lblCreator.Location = new Point(796, 4);
             lblCreator.Name = "lblCreator";
-            lblCreator.Size = new Size(100, 40);
+            lblCreator.Size = new Size(120, 40);
             lblCreator.TabIndex = 4;
             lblCreator.Text = "Creator";
             lblCreator.TextAlign = ContentAlignment.MiddleLeft;
             lblCreator.UseMnemonic = false;
-            // 
+            //
             // btnEdit
-            // 
+            //
             btnEdit.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             btnEdit.BorderRadius = 8;
             btnEdit.Cursor = Cursors.Hand;
@@ -118,11 +120,11 @@ namespace SuchByte.MacroDeck.GUI.CustomControls.Variables
             btnEdit.ForeColor = Color.White;
             btnEdit.HoverColor = Color.FromArgb(0, 89, 184);
             btnEdit.Icon = null;
-            btnEdit.Location = new Point(836, 7);
+            btnEdit.Location = new Point(923, 7);
             btnEdit.Name = "btnEdit";
             btnEdit.Progress = 0;
             btnEdit.ProgressColor = Color.FromArgb(0, 46, 94);
-            btnEdit.Size = new Size(35, 37);
+            btnEdit.Size = new Size(35, 35);
             btnEdit.TabIndex = 5;
             btnEdit.Text = "...";
             btnEdit.UseMnemonic = false;
@@ -130,25 +132,32 @@ namespace SuchByte.MacroDeck.GUI.CustomControls.Variables
             btnEdit.UseWindowsAccentColor = true;
             btnEdit.WriteProgress = true;
             btnEdit.Click += BtnEdit_Click;
-            // 
+            //
             // btnDelete
-            // 
+            //
             btnDelete.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-            btnDelete.BackColor = Color.Transparent;
-            btnDelete.BackgroundImage = Resources.Delete_Normal;
-            btnDelete.BackgroundImageLayout = ImageLayout.Stretch;
+            btnDelete.BorderRadius = 8;
             btnDelete.Cursor = Cursors.Hand;
-            btnDelete.HoverImage = Resources.Delete_Hover;
-            btnDelete.Location = new Point(874, 12);
-            btnDelete.Margin = new Padding(0);
+            btnDelete.FlatAppearance.BorderSize = 0;
+            btnDelete.FlatStyle = FlatStyle.Flat;
+            btnDelete.Font = new Font("Tahoma", 9.75F);
+            btnDelete.ForeColor = Color.White;
+            btnDelete.HoverColor = Color.FromArgb(0, 89, 184);
+            btnDelete.Icon = Resources.Delete_Normal;
+            btnDelete.Location = new Point(881, 7);
             btnDelete.Name = "btnDelete";
-            btnDelete.Size = new Size(25, 25);
+            btnDelete.Progress = 0;
+            btnDelete.ProgressColor = Color.FromArgb(0, 46, 94);
+            btnDelete.Size = new Size(35, 35);
             btnDelete.TabIndex = 6;
-            btnDelete.TabStop = false;
+            btnDelete.Text = "";
+            btnDelete.UseMnemonic = false;
+            btnDelete.UseVisualStyleBackColor = false;
+            btnDelete.UseWindowsAccentColor = true;
             btnDelete.Click += BtnDelete_Click;
-            // 
+            //
             // VariableItem
-            // 
+            //
             AutoScaleDimensions = new SizeF(144F, 144F);
             AutoScaleMode = AutoScaleMode.Dpi;
             BackColor = Color.FromArgb(35, 35, 35);
@@ -162,9 +171,8 @@ namespace SuchByte.MacroDeck.GUI.CustomControls.Variables
             Font = new Font("Tahoma", 9F);
             ForeColor = Color.White;
             Name = "VariableItem";
-            Size = new Size(900, 50);
+            Size = new Size(970, 50);
             Load += VariableItem_Load;
-            ((ISupportInitialize)btnDelete).EndInit();
             ResumeLayout(false);
             PerformLayout();
 
@@ -178,7 +186,7 @@ namespace SuchByte.MacroDeck.GUI.CustomControls.Variables
         private Label lblDescription;
         private Label lblCreator;
         private ButtonPrimary btnEdit;
-        private PictureButton btnDelete;
+        private ButtonPrimary btnDelete;
         private ToolTip tooltipDesc;
     }
 }

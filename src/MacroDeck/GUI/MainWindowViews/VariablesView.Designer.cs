@@ -68,54 +68,55 @@ namespace SuchByte.MacroDeck.GUI.MainWindowViews
             //
             // lblCreator
             //
+            lblCreator.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             lblCreator.Font = new Font("Tahoma", 12F);
-            lblCreator.Location = new Point(963, 11);
+            lblCreator.Location = new Point(924, 11);
             lblCreator.Name = "lblCreator";
-            lblCreator.Size = new Size(100, 50);
+            lblCreator.Size = new Size(120, 50);
             lblCreator.TabIndex = 15;
             lblCreator.Text = "Creator";
             lblCreator.TextAlign = ContentAlignment.MiddleLeft;
             lblCreator.UseMnemonic = false;
-            // 
+            //
             // lblDescription
-            // 
+            //
             lblDescription.Font = new Font("Tahoma", 12F);
-            lblDescription.Location = new Point(783, 11);
+            lblDescription.Location = new Point(844, 11);
             lblDescription.Name = "lblDescription";
             lblDescription.Size = new Size(180, 50);
             lblDescription.TabIndex = 18;
             lblDescription.Text = "Description";
             lblDescription.TextAlign = ContentAlignment.MiddleLeft;
             lblDescription.UseMnemonic = false;
-            // 
+            //
             // lblValue
-            // 
+            //
             lblValue.Font = new Font("Tahoma", 12F);
-            lblValue.Location = new Point(596, 11);
+            lblValue.Location = new Point(658, 11);
             lblValue.Name = "lblValue";
             lblValue.Size = new Size(180, 50);
             lblValue.TabIndex = 14;
             lblValue.Text = "Value";
             lblValue.TextAlign = ContentAlignment.MiddleLeft;
             lblValue.UseMnemonic = false;
-            // 
+            //
             // lblType
-            // 
+            //
             lblType.Font = new Font("Tahoma", 12F);
-            lblType.Location = new Point(476, 11);
+            lblType.Location = new Point(538, 11);
             lblType.Name = "lblType";
             lblType.Size = new Size(114, 50);
             lblType.TabIndex = 13;
             lblType.Text = "Type";
             lblType.TextAlign = ContentAlignment.MiddleLeft;
             lblType.UseMnemonic = false;
-            // 
+            //
             // lblName
-            // 
+            //
             lblName.Font = new Font("Tahoma", 12F);
-            lblName.Location = new Point(247, 11);
+            lblName.Location = new Point(245, 11);
             lblName.Name = "lblName";
-            lblName.Size = new Size(223, 50);
+            lblName.Size = new Size(290, 50);
             lblName.TabIndex = 12;
             lblName.Text = "Name";
             lblName.TextAlign = ContentAlignment.MiddleLeft;

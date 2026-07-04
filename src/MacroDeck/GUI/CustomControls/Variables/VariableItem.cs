@@ -9,13 +9,9 @@ namespace SuchByte.MacroDeck.GUI.CustomControls.Variables;
 public partial class VariableItem : RoundedUserControl
 {
     /// <summary>
-    /// 设计时的原始宽度，用于布局重算的基准。
+    /// 设计时 lblName 的原始宽度。变量名列固定宽度，不吸收窗口拉伸带来的额外空间。
     /// </summary>
-    private static readonly int DesignWidth = 900;
-    /// <summary>
-    /// 设计时 lblName 的原始宽度。
-    /// </summary>
-    private static readonly int DesignLblNameWidth = 223;
+    private static readonly int DesignLblNameWidth = 290;
 
     public Variable Variable;
 
@@ -64,45 +60,27 @@ public partial class VariableItem : RoundedUserControl
             Width = availableWidth;
         }
 
-        // 将额外宽度分配给 lblName（名称列），右移后续控件
-        var extraWidth = Width - DesignWidth;
-        if (extraWidth > 0)
-        {
-            lblName.Width = DesignLblNameWidth + extraWidth;
-            lblType.Left = 237 + extraWidth;
-            lblValue.Left = 357 + extraWidth;
-            lblDescription.Left = 543 + extraWidth;
-            lblCreator.Left = 729 + extraWidth;
-        }
-        else
-        {
-            // 宽度不足时回到设计位置，避免累积偏移
-            lblName.Width = DesignLblNameWidth;
-            lblType.Left = 237;
-            lblValue.Left = 357;
-            lblDescription.Left = 543;
-            lblCreator.Left = 729;
-        }
+        // 名称/类型/值 列保持设计位置固定，Creator 也保持相对描述列的固定间距，
+        // 额外宽度全部分配给描述列（唯一随窗口变化拉伸的列）
+        lblName.Width = DesignLblNameWidth;
+        lblType.Left = 304;
+        lblValue.Left = 424;
+        lblDescription.Left = 610;
 
-        // 右侧按钮永远锚在容器右边缘，从右向左排列
+        // 右侧按钮永远锚在容器右边缘，从右向左依次为 编辑 (...) → 删除 (垃圾桶)
         const int rightPad = 5;
         const int btnGap = 3;
-        btnDelete.Left = Width - btnDelete.Width - rightPad;
-        btnEdit.Left = btnDelete.Left - btnEdit.Width - btnGap;
+        btnEdit.Left = Width - btnEdit.Width - rightPad;
+        btnDelete.Left = btnEdit.Left - btnDelete.Width - btnGap;
 
-        // Creator 宽度自适应，右边缘不越过 btnEdit
-        var creatorMaxRight = btnEdit.Left - btnGap;
-        if (lblCreator.Left < creatorMaxRight)
-        {
-            lblCreator.Width = Math.Max(0, creatorMaxRight - lblCreator.Left);
-        }
+        // Creator 位置贴着按钮左侧固定宽度（相对按钮的间距不变），不吸收多余宽度
+        const int creatorWidth = 120;
+        lblCreator.Width = creatorWidth;
+        lblCreator.Left = btnDelete.Left - btnGap - creatorWidth;
 
-        // Description 宽度自适应，右边缘不越过 lblCreator
+        // Description 宽度吸收剩余空间，右边缘不越过 Creator
         var descMaxRight = lblCreator.Left - btnGap;
-        if (lblDescription.Left < descMaxRight)
-        {
-            lblDescription.Width = Math.Max(0, descMaxRight - lblDescription.Left);
-        }
+        lblDescription.Width = Math.Max(0, descMaxRight - lblDescription.Left);
 
         // 按当前字体高度调整行高（文字高度 + 上下边距）
         var rowHeight = LayoutHelper.GetTextHeight(this) + 10;
@@ -130,12 +108,6 @@ public partial class VariableItem : RoundedUserControl
 
     private void BtnDelete_Click(object sender, EventArgs e)
     {
-        // 非用户创建的变量（如插件生成）不允许直接删除，避免破坏插件数据
-        if (Variable.Creator != "User")
-        {
-            return;
-        }
-
         using var msgBox = new MessageBox();
         if (msgBox.ShowDialog(LanguageManager.Strings.AreYouSure,
                 string.Format(LanguageManager.Strings.VariableXGetsDeleted, Variable.Name),
@@ -150,9 +122,6 @@ public partial class VariableItem : RoundedUserControl
         FontManager.Apply(this);
         AdjustLayout();
         Update();
-
-        // 插件生成的变量不允许直接删除，隐藏删除按钮避免误操作
-        btnDelete.Visible = Variable.Creator == "User";
 
         // 订阅父容器尺寸变化，动态跟随 variablesPanel 宽度撑满，避免右侧留白或被裁剪
         _observedParent = Parent;
