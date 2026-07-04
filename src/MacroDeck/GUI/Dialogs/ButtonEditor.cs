@@ -84,6 +84,9 @@ public partial class ButtonEditor : DialogForm
         this.folder = folder;
         this.actionButton = actionButton;
 
+        // ContextMenuStrip 不在窗体控件树中，FontManager.Apply 无法触及，需手动套用配置字体
+        variablesContextMenu.Font = FontManager.Resolve(variablesContextMenu.Font);
+
         using (var col = new InstalledFontCollection())
         {
             foreach (var fontFamily in col.Families)

@@ -62,6 +62,9 @@ public partial class TemplateEditor : DialogForm
         btnOr.Text = LanguageManager.Strings.Or;
         btnNot.Text = LanguageManager.Strings.Not;
 
+        // ContextMenuStrip 不在窗体控件树中，FontManager.Apply 无法触及，需手动套用配置字体
+        variablesContextMenu.Font = Utils.FontManager.Resolve(variablesContextMenu.Font);
+
         Variables = VariableManager.ListVariables.ToList();
         var variablesList = VariableManager.ListVariables.Select(v => v.Name).ToArray();
 

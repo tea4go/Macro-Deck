@@ -82,6 +82,9 @@ public partial class DebugConsole : Form
         filtersList.ItemClicked += FiltersList_ItemClicked;
         filter.TextChanged += Filter_TextChanged;
 
+        // ContextMenuStrip 不在窗体控件树中，FontManager.Apply 无法触及，需手动套用配置字体
+        filtersList.Font = Utils.FontManager.Resolve(filtersList.Font);
+
         // 启用键预览以捕获 Ctrl+加号/减号/等号 调整日志区字体大小
         KeyPreview = true;
 
