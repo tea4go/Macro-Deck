@@ -1,4 +1,4 @@
-using H.InputSimulator;
+using WindowsInput;
 using System.Threading;
 using System.Windows.Forms;
 
