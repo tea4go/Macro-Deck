@@ -4,6 +4,7 @@
   </PropertyGroup>
   <ItemGroup>
     <PackageVersion Include="AdvancedSharpAdbClient" Version="3.6.16" />
+    <PackageVersion Include="H.InputSimulator" Version="1.4.0" />
     <PackageVersion Include="CommandLineParser" Version="2.9.1" />
     <PackageVersion Include="Cottle" Version="2.1.0" />
     <PackageVersion Include="Dax-FCTB" Version="2.16.26.120" />

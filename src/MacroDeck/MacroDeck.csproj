@@ -44,6 +44,7 @@
 
   <ItemGroup>
     <PackageReference Include="AdvancedSharpAdbClient" />
+    <PackageReference Include="H.InputSimulator" />
     <PackageReference Include="CommandLineParser" />
     <PackageReference Include="Cottle" />
     <PackageReference Include="Dax-FCTB" />
