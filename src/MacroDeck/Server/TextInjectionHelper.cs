@@ -15,34 +15,39 @@ internal static class TextInjectionHelper
         Simulator.Keyboard.TextEntry(text);
     }
 
-    // 写入剪贴板 + Ctrl+V 注入激活窗口；Clipboard 需在 STA 线程执行，带重试
+    // 优先用剪贴板 + Ctrl+V 注入，剪贴板不可用时自动回退到逐字键盘输入
     public static void PasteText(string text)
     {
         if (string.IsNullOrEmpty(text)) return;
 
-        Exception? lastEx = null;
-        for (int i = 0; i < 5; i++)
+        bool clipboardSet = false;
+        for (int i = 0; i < 5 && !clipboardSet; i++)
         {
-            try
+            if (i > 0) Thread.Sleep(150);
+
+            Exception? threadEx = null;
+            var thread = new Thread(() =>
             {
-                var thread = new Thread(() => Clipboard.SetText(text));
-                thread.SetApartmentState(ApartmentState.STA);
-                thread.Start();
-                thread.Join();
-                lastEx = null;
-                break;
-            }
-            catch (Exception ex)
-            {
-                lastEx = ex;
-                Thread.Sleep(100);
-            }
+                try { Clipboard.SetText(text); }
+                catch (Exception ex) { threadEx = ex; }
+            });
+            thread.SetApartmentState(ApartmentState.STA);
+            thread.Start();
+            thread.Join();
+
+            clipboardSet = threadEx == null;
         }
 
-        if (lastEx != null) throw lastEx;
-
-        Simulator.Keyboard.KeyDown(VirtualKeyCode.CONTROL);
-        Simulator.Keyboard.KeyPress(VirtualKeyCode.VK_V);
-        Simulator.Keyboard.KeyUp(VirtualKeyCode.CONTROL);
+        if (clipboardSet)
+        {
+            Simulator.Keyboard.KeyDown(VirtualKeyCode.CONTROL);
+            Simulator.Keyboard.KeyPress(VirtualKeyCode.VK_V);
+            Simulator.Keyboard.KeyUp(VirtualKeyCode.CONTROL);
+        }
+        else
+        {
+            // 剪贴板不可用，回退到逐字键盘模拟
+            Simulator.Keyboard.TextEntry(text);
+        }
     }
 }
