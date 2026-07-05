@@ -287,6 +287,7 @@ public static class MacroDeckServer
                 var sendTextMessage = responseObject["Message"]?.ToString();
                 if (!string.IsNullOrEmpty(sendTextMessage))
                 {
+                    Logger.Information("{ClientId} 发送文本（键盘模拟）：{Text}", macroDeckClient.ClientId, sendTextMessage);
                     Task.Run(() => TextInjectionHelper.TypeText(sendTextMessage));
                 }
                 break;
@@ -295,6 +296,7 @@ public static class MacroDeckServer
                 var sendClipboardMessage = responseObject["Message"]?.ToString();
                 if (!string.IsNullOrEmpty(sendClipboardMessage))
                 {
+                    Logger.Information("{ClientId} 发送文本（剪贴板粘贴）：{Text}", macroDeckClient.ClientId, sendClipboardMessage);
                     Task.Run(() => TextInjectionHelper.PasteText(sendClipboardMessage));
                 }
                 break;
