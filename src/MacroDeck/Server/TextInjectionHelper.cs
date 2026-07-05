@@ -8,25 +8,41 @@ internal static class TextInjectionHelper
 {
     private static readonly InputSimulator Simulator = new();
 
-    // 与插件 WriteTextAction 相同的方式：TextEntry 逐字模拟键盘输入
+    // 与插件 WriteTextAction 相同：TextEntry 逐字模拟键盘输入
     public static void TypeText(string text)
     {
         if (string.IsNullOrEmpty(text)) return;
         Simulator.Keyboard.TextEntry(text);
     }
 
-    // 写入剪贴板后发送 Ctrl+V；Clipboard 需在 STA 线程执行
+    // 写入剪贴板 + Ctrl+V 注入激活窗口；Clipboard 需在 STA 线程执行，带重试
     public static void PasteText(string text)
     {
         if (string.IsNullOrEmpty(text)) return;
 
-        var thread = new Thread(() =>
+        Exception? lastEx = null;
+        for (int i = 0; i < 5; i++)
         {
-            Clipboard.SetText(text);
-            SendKeys.SendWait("^v");
-        });
-        thread.SetApartmentState(ApartmentState.STA);
-        thread.Start();
-        thread.Join();
+            try
+            {
+                var thread = new Thread(() => Clipboard.SetText(text));
+                thread.SetApartmentState(ApartmentState.STA);
+                thread.Start();
+                thread.Join();
+                lastEx = null;
+                break;
+            }
+            catch (Exception ex)
+            {
+                lastEx = ex;
+                Thread.Sleep(100);
+            }
+        }
+
+        if (lastEx != null) throw lastEx;
+
+        Simulator.Keyboard.KeyDown(VirtualKeyCode.CONTROL);
+        Simulator.Keyboard.KeyPress(VirtualKeyCode.VK_V);
+        Simulator.Keyboard.KeyUp(VirtualKeyCode.CONTROL);
     }
 }
