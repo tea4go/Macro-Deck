@@ -16,7 +16,6 @@ public partial class DeviceInfo : RoundedUserControl
         _macroDeckDevice = macroDeckDevice;
         InitializeComponent();
         btnConfigure.Text = LanguageManager.Strings.DeviceSettings;
-        lblIdLabel.Text = LanguageManager.Strings.Id;
         lblStatusLabel.Text = LanguageManager.Strings.Status;
         lblDisplayName.Text = LanguageManager.Strings.Name;
         lblProfile.Text = LanguageManager.Strings.Profile;

@@ -112,7 +112,7 @@ namespace SuchByte.MacroDeck.GUI.Dialogs
             btnApply.HoverColor = Color.FromArgb(0, 89, 184);
             btnApply.Icon = null;
             btnApply.Location = new Point(1656, 984);
-            btnApply.Margin = new Padding(8, 8, 8, 8);
+            btnApply.Margin = new Padding(8);
             btnApply.Name = "btnApply";
             btnApply.Progress = 0;
             btnApply.ProgressColor = Color.FromArgb(0, 46, 94);
@@ -135,7 +135,7 @@ namespace SuchByte.MacroDeck.GUI.Dialogs
             btnPreview.ForeColor = Color.White;
             btnPreview.ForegroundImage = null;
             btnPreview.Location = new Point(10, 130);
-            btnPreview.Margin = new Padding(8, 8, 8, 8);
+            btnPreview.Margin = new Padding(8);
             btnPreview.Name = "btnPreview";
             btnPreview.Radius = 40;
             btnPreview.Row = 0;
@@ -155,7 +155,7 @@ namespace SuchByte.MacroDeck.GUI.Dialogs
             labelText.Font = new Font("Tahoma", 11.25F);
             labelText.Icon = null;
             labelText.Location = new Point(8, 324);
-            labelText.Margin = new Padding(8, 8, 8, 8);
+            labelText.Margin = new Padding(8);
             labelText.MaxCharacters = 32767;
             labelText.Multiline = true;
             labelText.Name = "labelText";
@@ -179,11 +179,11 @@ namespace SuchByte.MacroDeck.GUI.Dialogs
             fontSize.Font = new Font("Tahoma", 11.25F);
             fontSize.ForeColor = Color.White;
             fontSize.Location = new Point(11, 610);
-            fontSize.Margin = new Padding(8, 8, 8, 8);
+            fontSize.Margin = new Padding(8);
             fontSize.Maximum = new decimal(new int[] { 18, 0, 0, 0 });
             fontSize.Minimum = new decimal(new int[] { 4, 0, 0, 0 });
             fontSize.Name = "fontSize";
-            fontSize.Size = new Size(82, 35);
+            fontSize.Size = new Size(179, 35);
             fontSize.TabIndex = 10;
             fontSize.TabStop = false;
             fontSize.Value = new decimal(new int[] { 6, 0, 0, 0 });
@@ -210,7 +210,7 @@ namespace SuchByte.MacroDeck.GUI.Dialogs
             radioButtonOff.Icon = null;
             radioButtonOff.IconAlignment = ContentAlignment.MiddleLeft;
             radioButtonOff.Location = new Point(238, 22);
-            radioButtonOff.Margin = new Padding(8, 8, 8, 8);
+            radioButtonOff.Margin = new Padding(8);
             radioButtonOff.Name = "radioButtonOff";
             radioButtonOff.Size = new Size(94, 42);
             radioButtonOff.TabIndex = 13;
@@ -228,7 +228,7 @@ namespace SuchByte.MacroDeck.GUI.Dialogs
             radioButtonOn.Icon = null;
             radioButtonOn.IconAlignment = ContentAlignment.MiddleLeft;
             radioButtonOn.Location = new Point(336, 22);
-            radioButtonOn.Margin = new Padding(8, 8, 8, 8);
+            radioButtonOn.Margin = new Padding(8);
             radioButtonOn.Name = "radioButtonOn";
             radioButtonOn.Size = new Size(94, 42);
             radioButtonOn.TabIndex = 14;
@@ -244,7 +244,7 @@ namespace SuchByte.MacroDeck.GUI.Dialogs
             panel1.Controls.Add(radioButtonOff);
             panel1.Dock = DockStyle.Bottom;
             panel1.Location = new Point(0, 44);
-            panel1.Margin = new Padding(8, 8, 8, 8);
+            panel1.Margin = new Padding(8);
             panel1.Name = "panel1";
             panel1.Size = new Size(430, 62);
             panel1.TabIndex = 15;
@@ -257,7 +257,7 @@ namespace SuchByte.MacroDeck.GUI.Dialogs
             panel2.Controls.Add(labelAlignTop);
             panel2.Font = new Font("Tahoma", 9.75F);
             panel2.Location = new Point(10, 486);
-            panel2.Margin = new Padding(8, 8, 8, 8);
+            panel2.Margin = new Padding(8);
             panel2.Name = "panel2";
             panel2.Size = new Size(428, 42);
             panel2.TabIndex = 16;
@@ -283,7 +283,7 @@ namespace SuchByte.MacroDeck.GUI.Dialogs
             labelAlignBottom.Icon = Properties.Resources.AlignBottom;
             labelAlignBottom.IconAlignment = ContentAlignment.MiddleCenter;
             labelAlignBottom.Location = new Point(274, 0);
-            labelAlignBottom.Margin = new Padding(8, 8, 8, 8);
+            labelAlignBottom.Margin = new Padding(8);
             labelAlignBottom.Name = "labelAlignBottom";
             labelAlignBottom.Size = new Size(40, 40);
             labelAlignBottom.TabIndex = 11;
@@ -300,7 +300,7 @@ namespace SuchByte.MacroDeck.GUI.Dialogs
             labelAlignCenter.Icon = Properties.Resources.AlignCenter;
             labelAlignCenter.IconAlignment = ContentAlignment.MiddleCenter;
             labelAlignCenter.Location = new Point(326, 0);
-            labelAlignCenter.Margin = new Padding(8, 8, 8, 8);
+            labelAlignCenter.Margin = new Padding(8);
             labelAlignCenter.Name = "labelAlignCenter";
             labelAlignCenter.Size = new Size(40, 40);
             labelAlignCenter.TabIndex = 10;
@@ -316,7 +316,7 @@ namespace SuchByte.MacroDeck.GUI.Dialogs
             labelAlignTop.Icon = Properties.Resources.AlignTop;
             labelAlignTop.IconAlignment = ContentAlignment.MiddleCenter;
             labelAlignTop.Location = new Point(382, 0);
-            labelAlignTop.Margin = new Padding(8, 8, 8, 8);
+            labelAlignTop.Margin = new Padding(8);
             labelAlignTop.Name = "labelAlignTop";
             labelAlignTop.Size = new Size(40, 40);
             labelAlignTop.TabIndex = 9;
@@ -334,7 +334,7 @@ namespace SuchByte.MacroDeck.GUI.Dialogs
             btnEditIcon.ForeColor = Color.White;
             btnEditIcon.HoverImage = Properties.Resources.Edit_Hover;
             btnEditIcon.Location = new Point(204, 136);
-            btnEditIcon.Margin = new Padding(8, 8, 8, 8);
+            btnEditIcon.Margin = new Padding(8);
             btnEditIcon.Name = "btnEditIcon";
             btnEditIcon.Size = new Size(52, 40);
             btnEditIcon.TabIndex = 17;
@@ -351,7 +351,7 @@ namespace SuchByte.MacroDeck.GUI.Dialogs
             btnRemoveIcon.ForeColor = Color.White;
             btnRemoveIcon.HoverImage = Properties.Resources.Delete_Hover;
             btnRemoveIcon.Location = new Point(204, 191);
-            btnRemoveIcon.Margin = new Padding(8, 8, 8, 8);
+            btnRemoveIcon.Margin = new Padding(8);
             btnRemoveIcon.Name = "btnRemoveIcon";
             btnRemoveIcon.Size = new Size(52, 40);
             btnRemoveIcon.TabIndex = 18;
@@ -368,7 +368,7 @@ namespace SuchByte.MacroDeck.GUI.Dialogs
             btnClearLabelText.ForeColor = Color.White;
             btnClearLabelText.HoverImage = Properties.Resources.Delete_Hover;
             btnClearLabelText.Location = new Point(396, 374);
-            btnClearLabelText.Margin = new Padding(8, 8, 8, 8);
+            btnClearLabelText.Margin = new Padding(8);
             btnClearLabelText.Name = "btnClearLabelText";
             btnClearLabelText.Size = new Size(40, 40);
             btnClearLabelText.TabIndex = 19;
@@ -387,7 +387,7 @@ namespace SuchByte.MacroDeck.GUI.Dialogs
             btnBackColor.HoverColor = Color.Transparent;
             btnBackColor.Icon = Properties.Resources.Palette;
             btnBackColor.Location = new Point(204, 247);
-            btnBackColor.Margin = new Padding(8, 8, 8, 8);
+            btnBackColor.Margin = new Padding(8);
             btnBackColor.Name = "btnBackColor";
             btnBackColor.Progress = 0;
             btnBackColor.ProgressColor = Color.FromArgb(0, 46, 94);
@@ -409,7 +409,7 @@ namespace SuchByte.MacroDeck.GUI.Dialogs
             btnOpenTemplateEditor.ForeColor = Color.White;
             btnOpenTemplateEditor.HoverImage = Properties.Resources.Arrow_Top_Right_Hover;
             btnOpenTemplateEditor.Location = new Point(394, 324);
-            btnOpenTemplateEditor.Margin = new Padding(8, 8, 8, 8);
+            btnOpenTemplateEditor.Margin = new Padding(8);
             btnOpenTemplateEditor.Name = "btnOpenTemplateEditor";
             btnOpenTemplateEditor.Size = new Size(40, 40);
             btnOpenTemplateEditor.TabIndex = 24;
@@ -426,7 +426,7 @@ namespace SuchByte.MacroDeck.GUI.Dialogs
             btnAddVariable.ForeColor = Color.White;
             btnAddVariable.HoverImage = Properties.Resources.Variable_Hover;
             btnAddVariable.Location = new Point(396, 424);
-            btnAddVariable.Margin = new Padding(8, 8, 8, 8);
+            btnAddVariable.Margin = new Padding(8);
             btnAddVariable.Name = "btnAddVariable";
             btnAddVariable.Size = new Size(40, 40);
             btnAddVariable.TabIndex = 22;
@@ -445,7 +445,7 @@ namespace SuchByte.MacroDeck.GUI.Dialogs
             btnForeColor.HoverColor = Color.Transparent;
             btnForeColor.Icon = Properties.Resources.Palette;
             btnForeColor.Location = new Point(382, 597);
-            btnForeColor.Margin = new Padding(8, 8, 8, 8);
+            btnForeColor.Margin = new Padding(8);
             btnForeColor.Name = "btnForeColor";
             btnForeColor.Progress = 0;
             btnForeColor.ProgressColor = Color.FromArgb(0, 46, 94);
@@ -510,7 +510,7 @@ namespace SuchByte.MacroDeck.GUI.Dialogs
             btnOk.HoverColor = Color.FromArgb(0, 89, 184);
             btnOk.Icon = null;
             btnOk.Location = new Point(1510, 984);
-            btnOk.Margin = new Padding(8, 8, 8, 8);
+            btnOk.Margin = new Padding(8);
             btnOk.Name = "btnOk";
             btnOk.Progress = 0;
             btnOk.ProgressColor = Color.FromArgb(0, 46, 94);
@@ -572,7 +572,7 @@ namespace SuchByte.MacroDeck.GUI.Dialogs
             btnDeleteStateBinding.ForeColor = Color.White;
             btnDeleteStateBinding.HoverImage = Properties.Resources.Delete_Hover;
             btnDeleteStateBinding.Location = new Point(396, 790);
-            btnDeleteStateBinding.Margin = new Padding(8, 8, 8, 8);
+            btnDeleteStateBinding.Margin = new Padding(8);
             btnDeleteStateBinding.Name = "btnDeleteStateBinding";
             btnDeleteStateBinding.Size = new Size(40, 40);
             btnDeleteStateBinding.TabIndex = 28;
@@ -583,7 +583,7 @@ namespace SuchByte.MacroDeck.GUI.Dialogs
             // 
             selectorPanel.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
             selectorPanel.Location = new Point(466, 136);
-            selectorPanel.Margin = new Padding(8, 8, 8, 8);
+            selectorPanel.Margin = new Padding(8);
             selectorPanel.Name = "selectorPanel";
             selectorPanel.Size = new Size(1322, 832);
             selectorPanel.TabIndex = 29;
@@ -702,7 +702,7 @@ namespace SuchByte.MacroDeck.GUI.Dialogs
             btnRemoveHotkey.ForeColor = Color.White;
             btnRemoveHotkey.HoverImage = Properties.Resources.Delete_Hover;
             btnRemoveHotkey.Location = new Point(396, 919);
-            btnRemoveHotkey.Margin = new Padding(8, 8, 8, 8);
+            btnRemoveHotkey.Margin = new Padding(8);
             btnRemoveHotkey.Name = "btnRemoveHotkey";
             btnRemoveHotkey.Size = new Size(40, 40);
             btnRemoveHotkey.TabIndex = 20;
@@ -716,7 +716,7 @@ namespace SuchByte.MacroDeck.GUI.Dialogs
             hotkey.Font = new Font("Tahoma", 9F);
             hotkey.Icon = Properties.Resources.Keyboard;
             hotkey.Location = new Point(10, 914);
-            hotkey.Margin = new Padding(8, 8, 8, 8);
+            hotkey.Margin = new Padding(8);
             hotkey.MaxCharacters = 32767;
             hotkey.Multiline = false;
             hotkey.Name = "hotkey";
@@ -744,7 +744,7 @@ namespace SuchByte.MacroDeck.GUI.Dialogs
             btnEditJson.HoverColor = Color.Empty;
             btnEditJson.Icon = null;
             btnEditJson.Location = new Point(466, 984);
-            btnEditJson.Margin = new Padding(8, 8, 8, 8);
+            btnEditJson.Margin = new Padding(8);
             btnEditJson.Name = "btnEditJson";
             btnEditJson.Progress = 0;
             btnEditJson.ProgressColor = Color.FromArgb(0, 103, 225);
@@ -801,7 +801,7 @@ namespace SuchByte.MacroDeck.GUI.Dialogs
             panel3.Controls.Add(lblAppearance);
             panel3.Controls.Add(panel1);
             panel3.Location = new Point(8, 8);
-            panel3.Margin = new Padding(6, 6, 6, 6);
+            panel3.Margin = new Padding(6);
             panel3.Name = "panel3";
             panel3.Size = new Size(430, 106);
             panel3.TabIndex = 37;
@@ -848,7 +848,7 @@ namespace SuchByte.MacroDeck.GUI.Dialogs
             panel4.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left;
             panel4.BackColor = Color.Silver;
             panel4.Location = new Point(450, 2);
-            panel4.Margin = new Padding(6, 6, 6, 6);
+            panel4.Margin = new Padding(6);
             panel4.Name = "panel4";
             panel4.Size = new Size(2, 1042);
             panel4.TabIndex = 40;
