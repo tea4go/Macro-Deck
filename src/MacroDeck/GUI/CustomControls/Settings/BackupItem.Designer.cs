@@ -45,9 +45,10 @@ namespace SuchByte.MacroDeck.GUI.CustomControls.Settings
             //
             // lblFileName
             //
+            this.lblFileName.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
             this.lblFileName.Location = new Point(8, 4);
             this.lblFileName.Name = "lblFileName";
-            this.lblFileName.Size = new Size(484, 42);
+            this.lblFileName.Size = new Size(552, 42);
             this.lblFileName.TabIndex = 0;
             this.lblFileName.Text = "label1";
             this.lblFileName.TextAlign = ContentAlignment.MiddleLeft;
@@ -55,9 +56,10 @@ namespace SuchByte.MacroDeck.GUI.CustomControls.Settings
             //
             // lblDateCreated
             //
-            this.lblDateCreated.Location = new Point(498, 4);
+            this.lblDateCreated.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            this.lblDateCreated.Location = new Point(570, 4);
             this.lblDateCreated.Name = "lblDateCreated";
-            this.lblDateCreated.Size = new Size(234, 42);
+            this.lblDateCreated.Size = new Size(310, 42);
             this.lblDateCreated.TabIndex = 1;
             this.lblDateCreated.Text = "label1";
             this.lblDateCreated.TextAlign = ContentAlignment.MiddleRight;
@@ -65,9 +67,10 @@ namespace SuchByte.MacroDeck.GUI.CustomControls.Settings
             //
             // lblSize
             //
-            this.lblSize.Location = new Point(798, 4);
+            this.lblSize.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            this.lblSize.Location = new Point(890, 4);
             this.lblSize.Name = "lblSize";
-            this.lblSize.Size = new Size(89, 42);
+            this.lblSize.Size = new Size(110, 42);
             this.lblSize.TabIndex = 2;
             this.lblSize.Text = "label1";
             this.lblSize.TextAlign = ContentAlignment.MiddleRight;
@@ -75,6 +78,7 @@ namespace SuchByte.MacroDeck.GUI.CustomControls.Settings
             //
             // btnDelete
             //
+            this.btnDelete.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             this.btnDelete.BorderRadius = 8;
             this.btnDelete.Cursor = Cursors.Hand;
             this.btnDelete.FlatAppearance.BorderSize = 0;
@@ -96,6 +100,7 @@ namespace SuchByte.MacroDeck.GUI.CustomControls.Settings
             //
             // btnOpenFolder
             //
+            this.btnOpenFolder.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             this.btnOpenFolder.BorderRadius = 8;
             this.btnOpenFolder.Cursor = Cursors.Hand;
             this.btnOpenFolder.FlatAppearance.BorderSize = 0;
@@ -117,6 +122,7 @@ namespace SuchByte.MacroDeck.GUI.CustomControls.Settings
             //
             // btnRestore
             //
+            this.btnRestore.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             this.btnRestore.BorderRadius = 8;
             this.btnRestore.Cursor = Cursors.Hand;
             this.btnRestore.FlatAppearance.BorderSize = 0;

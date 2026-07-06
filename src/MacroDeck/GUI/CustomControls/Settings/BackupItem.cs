@@ -26,6 +26,32 @@ public partial class BackupItem : RoundedUserControl
             " - " +
             macroDeckBackupInfo.BackupCreated.ToString("t");
         lblSize.Text = macroDeckBackupInfo.SizeMb.ToString("0.##") + "MB";
+
+        // 跟随父容器宽度撑开整行
+        if (Parent is Control parent)
+        {
+            AdjustWidthTo(parent);
+            parent.SizeChanged += ParentOnSizeChanged;
+            Disposed += (_, _) => parent.SizeChanged -= ParentOnSizeChanged;
+        }
+    }
+
+    private void ParentOnSizeChanged(object? sender, EventArgs e)
+    {
+        if (sender is Control parent)
+        {
+            AdjustWidthTo(parent);
+        }
+    }
+
+    private void AdjustWidthTo(Control parent)
+    {
+        var target = parent.ClientSize.Width - Margin.Horizontal;
+        if (parent is FlowLayoutPanel { VerticalScroll.Visible: true })
+        {
+            target -= SystemInformation.VerticalScrollBarWidth;
+        }
+        Width = Math.Max(target, 300);
     }
 
     private void BtnRestore_Click(object sender, EventArgs e)
