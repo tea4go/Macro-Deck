@@ -1,14 +1,13 @@
 using System.Collections.Concurrent;
 using System.IO;
 using Serilog;
-using SuchByte.MacroDeck.StartupConfig;
 
 namespace SuchByte.MacroDeck.Server;
 
 /// <summary>
 /// 文件接收助手。
 /// 管理来自客户端的分块文件传输（BEGIN/CHUNK/END），
-/// 将接收到的文件保存到用户数据目录下的 ReceivedFiles 子目录。
+/// 将接收到的文件保存到当前用户的“文档”目录。
 /// 每个传输由客户端生成的 TransferId 唯一标识，允许多个传输并发进行。
 /// </summary>
 public static class FileReceiveHelper
@@ -18,9 +17,6 @@ public static class FileReceiveHelper
     /// <summary>进行中的传输：TransferId -> 传输上下文。</summary>
     private static readonly ConcurrentDictionary<string, TransferContext> Transfers = new();
 
-    /// <summary>接收文件保存目录名（位于用户数据目录下）。</summary>
-    private const string ReceivedFilesDirName = "ReceivedFiles";
-
     /// <summary>单个传输的上下文，持有打开的写入流与目标路径。</summary>
     private sealed class TransferContext
     {
@@ -29,10 +25,10 @@ public static class FileReceiveHelper
         public long BytesWritten { get; set; }
     }
 
-    /// <summary>接收文件保存目录（幂等创建）。</summary>
+    /// <summary>接收文件保存目录（当前用户的“文档”目录，幂等创建）。</summary>
     private static string GetReceivedFilesDirectory()
     {
-        var dir = Path.Combine(ApplicationPaths.UserDirectoryPath, ReceivedFilesDirName);
+        var dir = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
         Directory.CreateDirectory(dir);
         return dir;
     }
