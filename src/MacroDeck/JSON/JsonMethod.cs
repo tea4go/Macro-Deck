@@ -37,5 +37,11 @@ public enum JsonMethod
     /// <summary>发送文本（模拟键盘逐字输入）</summary>
     SEND_TEXT,
     /// <summary>发送文本（通过剪贴板粘贴）</summary>
-    SEND_TEXT_CLIPBOARD
+    SEND_TEXT_CLIPBOARD,
+    /// <summary>发送文件：开始（含文件名与大小）</summary>
+    SEND_FILE_BEGIN,
+    /// <summary>发送文件：数据分块（base64）</summary>
+    SEND_FILE_CHUNK,
+    /// <summary>发送文件：结束</summary>
+    SEND_FILE_END
 }

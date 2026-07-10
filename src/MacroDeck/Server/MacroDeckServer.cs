@@ -300,6 +300,34 @@ public static class MacroDeckServer
                     Task.Run(() => TextInjectionHelper.PasteText(sendClipboardMessage));
                 }
                 break;
+
+            case JsonMethod.SEND_FILE_BEGIN:
+            {
+                // 分块文件传输：开始。同步处理以保证同一 TransferId 的顺序性。
+                var transferId = responseObject["TransferId"]?.ToString();
+                var fileName = responseObject["FileName"]?.ToString();
+                long fileSize = 0;
+                _ = long.TryParse(responseObject["FileSize"]?.ToString(), out fileSize);
+                FileReceiveHelper.Begin(transferId ?? string.Empty, fileName, fileSize);
+                break;
+            }
+
+            case JsonMethod.SEND_FILE_CHUNK:
+            {
+                // 分块文件传输：数据块。同步写入以保证顺序。
+                var transferId = responseObject["TransferId"]?.ToString();
+                var data = responseObject["Data"]?.ToString();
+                FileReceiveHelper.Chunk(transferId ?? string.Empty, data);
+                break;
+            }
+
+            case JsonMethod.SEND_FILE_END:
+            {
+                // 分块文件传输：结束。
+                var transferId = responseObject["TransferId"]?.ToString();
+                FileReceiveHelper.End(transferId ?? string.Empty);
+                break;
+            }
         }
     }
 
