@@ -189,6 +189,9 @@ public class MacroDeck : NativeWindow
         // 异步初始化 ADB 服务器（用于 Android 设备连接）
         Task.Run(async () => await AdbServerHelper.Initialize());
 
+        // 异步初始化 HDC 服务器（用于 HarmonyOS 设备连接）
+        Task.Run(async () => await HdcServerHelper.Initialize());
+
         // 添加变量变化监听器和窗口焦点变化监听器
         ProfileManager.AddVariableChangedListener();
         ProfileManager.AddWindowFocusChangedListener();
@@ -473,6 +476,7 @@ public class MacroDeck : NativeWindow
     public static void Exit()
     {
         AdbServerHelper.Stop().GetAwaiter().GetResult();
+        HdcServerHelper.Stop().GetAwaiter().GetResult();
         Application.Exit();
     }
 }

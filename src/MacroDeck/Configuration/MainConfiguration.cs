@@ -64,6 +64,14 @@ public class MainConfiguration
     [JsonProperty("Connection.Adb.AutoStartApp")]
     public bool EnableAdbAutoStartApp { get; set; } = true;
 
+    /// <summary>是否启用 HDC 服务器（用于 HarmonyOS 设备 USB 连接）</summary>
+    [JsonProperty("Connection.Hdc.Enabled")]
+    public bool EnableHdcServer { get; set; } = true;
+
+    /// <summary>是否在 HDC 连接时自动启动应用</summary>
+    [JsonProperty("Connection.Hdc.AutoStartApp")]
+    public bool EnableHdcAutoStartApp { get; set; } = true;
+
     /// <summary>是否启用 SSL 加密连接</summary>
     [JsonProperty("Connection.Ssl.Enabled")]
     public bool EnableSsl { get; set; }

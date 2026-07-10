@@ -339,5 +339,7 @@
   "BuiltinVariableDateDescription": "Current date",
   "BuiltinVariableDayOfWeekDescription": "Current day of the week",
   "BuiltinVariableFocusedApplicationDescription": "Currently focused application",
-  "BuiltinVariablePreviousFocusedApplicationDescription": "Previously focused application"
+  "BuiltinVariablePreviousFocusedApplicationDescription": "Previously focused application",
+  "EnableHdc": "Enable HarmonyOS Device Connector (Required for HarmonyOS USB connection)",
+  "HdcAutoStartClient": "Automatically start Macro Deck Client on HarmonyOS device when connected"
 }

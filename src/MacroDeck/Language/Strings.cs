@@ -420,6 +420,8 @@ public class Strings
     public string CertificatePem = "Certificate (PEM):";
     public string EnableAdb = "Enable Android Debug Bridge (Required for Android USB connection)";
     public string AutoWakeStartClient = "Automatically wake screen and start Macro Deck Client when connected";
+    public string EnableHdc = "Enable HarmonyOS Device Connector (Required for HarmonyOS USB connection)";
+    public string HdcAutoStartClient = "Automatically start Macro Deck Client on HarmonyOS device when connected";
     public string RuntimeLabel = "Runtime:";
     public string LicensedUnderApache = "Licensed under Apache-2.0";
     public string Actions = "Actions";

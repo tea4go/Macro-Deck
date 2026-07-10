@@ -95,6 +95,8 @@ public partial class SettingsView : UserControl
         label3.Text = LanguageManager.Strings.CertificatePem;
         checkEnableAdb.Text = LanguageManager.Strings.EnableAdb;
         checkAutoStartUsb.Text = LanguageManager.Strings.AutoWakeStartClient;
+        checkEnableHdc.Text = LanguageManager.Strings.EnableHdc;
+        checkHdcAutoStartApp.Text = LanguageManager.Strings.HdcAutoStartClient;
         label6.Text = LanguageManager.Strings.RuntimeLabel;
         label1.Text = LanguageManager.Strings.LicensedUnderApache;
     }
@@ -194,6 +196,10 @@ public partial class SettingsView : UserControl
         checkAutoStartUsb.Checked = MacroDeck.Configuration.EnableAdbAutoStartApp;
         checkEnableAdb.CheckedChanged += CheckEnableAdb_CheckedChanged;
         checkAutoStartUsb.CheckedChanged += CheckAutoStartUsb_CheckedChanged;
+        checkEnableHdc.Checked = MacroDeck.Configuration.EnableHdcServer;
+        checkHdcAutoStartApp.Checked = MacroDeck.Configuration.EnableHdcAutoStartApp;
+        checkEnableHdc.CheckedChanged += CheckEnableHdc_CheckedChanged;
+        checkHdcAutoStartApp.CheckedChanged += CheckHdcAutoStartApp_CheckedChanged;
     }
 
     /// <summary>
@@ -211,6 +217,24 @@ public partial class SettingsView : UserControl
     private void CheckEnableAdb_CheckedChanged(object? sender, EventArgs e)
     {
         MacroDeck.Configuration.EnableAdbServer = checkEnableAdb.Checked;
+        MacroDeck.Configuration.Save(ApplicationPaths.MainConfigFilePath);
+    }
+
+    /// <summary>
+    /// HDC 自动启动客户端选项变更时保存配置。
+    /// </summary>
+    private void CheckHdcAutoStartApp_CheckedChanged(object? sender, EventArgs e)
+    {
+        MacroDeck.Configuration.EnableHdcAutoStartApp = checkHdcAutoStartApp.Checked;
+        MacroDeck.Configuration.Save(ApplicationPaths.MainConfigFilePath);
+    }
+
+    /// <summary>
+    /// HDC 服务启用选项变更时保存配置。
+    /// </summary>
+    private void CheckEnableHdc_CheckedChanged(object? sender, EventArgs e)
+    {
+        MacroDeck.Configuration.EnableHdcServer = checkEnableHdc.Checked;
         MacroDeck.Configuration.Save(ApplicationPaths.MainConfigFilePath);
     }
 

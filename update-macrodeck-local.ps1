@@ -8,7 +8,7 @@
         下载最近一次成功的 build-local 编译产物（artifact），关闭 Macro Deck，
         复制程序文件到安装目录，再重启。不会触发新的 CI 编译。
     只复制产物中的文件（不含子目录），因此用户数据目录
-    （plugins、wwwroot、Android Debug Bridge）不会被改动。
+    （plugins、wwwroot、Android Debug Bridge、HarmonyOS Device Connector）不会被改动。
 .PARAMETER Install
     下载最近一次成功的 build-local 编译产物并安装到本地（不触发新构建）。
 .PARAMETER Build
@@ -194,7 +194,7 @@ if ($proc) {
     Write-Host "Macro Deck 当前未运行。"
 }
 
-# ---- 复制程序文件（只复制文件，保留 plugins/wwwroot/Android Debug Bridge 等目录）----
+# ---- 复制程序文件（只复制文件，保留 plugins/wwwroot/Android Debug Bridge/HarmonyOS Device Connector 等目录）----
 Write-Step "正在复制程序文件到 $InstallDir ..."
 $count = 0
 Get-ChildItem -Path $PublishRoot -File | ForEach-Object {

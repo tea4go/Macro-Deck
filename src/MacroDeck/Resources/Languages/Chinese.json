@@ -336,6 +336,8 @@
     "CertificatePem": "证书 (PEM)：",
     "EnableAdb": "启用 Android 调试桥（安卓 USB 连接所需）",
     "AutoWakeStartClient": "连接时自动唤醒屏幕并启动 Macro Deck 客户端",
+    "EnableHdc": "启用 HarmonyOS 设备连接器（鸿蒙 USB 连接所需）",
+    "HdcAutoStartClient": "连接时自动在鸿蒙设备上启动 Macro Deck 客户端",
     "RuntimeLabel": "运行时：",
     "LicensedUnderApache": "基于 Apache-2.0 许可证",
     "Actions": "动作",

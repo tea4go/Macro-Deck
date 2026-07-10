@@ -55,6 +55,8 @@ namespace SuchByte.MacroDeck.GUI.MainWindowViews
             tabConnection = new TabPage();
             checkAutoStartUsb = new CheckBox();
             checkEnableAdb = new CheckBox();
+            checkEnableHdc = new CheckBox();
+            checkHdcAutoStartApp = new CheckBox();
             label5 = new Label();
             btnApplySslConfiguration = new ButtonPrimary();
             btnGenerateCertificate = new ButtonPrimary();
@@ -319,6 +321,8 @@ namespace SuchByte.MacroDeck.GUI.MainWindowViews
             tabConnection.BackColor = Color.FromArgb(45, 45, 45);
             tabConnection.Controls.Add(checkAutoStartUsb);
             tabConnection.Controls.Add(checkEnableAdb);
+            tabConnection.Controls.Add(checkEnableHdc);
+            tabConnection.Controls.Add(checkHdcAutoStartApp);
             tabConnection.Controls.Add(label5);
             tabConnection.Controls.Add(btnApplySslConfiguration);
             tabConnection.Controls.Add(btnGenerateCertificate);
@@ -351,9 +355,33 @@ namespace SuchByte.MacroDeck.GUI.MainWindowViews
             checkAutoStartUsb.Text = "Automatically wake screen and start Macro Deck Client when connected";
             checkAutoStartUsb.UseMnemonic = false;
             checkAutoStartUsb.UseVisualStyleBackColor = true;
-            // 
+            //
+            // checkEnableHdc
+            //
+            checkEnableHdc.AutoSize = true;
+            checkEnableHdc.Font = new Font("Tahoma", 12F);
+            checkEnableHdc.Location = new Point(14, 785);
+            checkEnableHdc.Name = "checkEnableHdc";
+            checkEnableHdc.Size = new Size(766, 33);
+            checkEnableHdc.TabIndex = 28;
+            checkEnableHdc.Text = "Enable HarmonyOS Device Connector (Required for HarmonyOS USB connection)";
+            checkEnableHdc.UseMnemonic = false;
+            checkEnableHdc.UseVisualStyleBackColor = true;
+            //
+            // checkHdcAutoStartApp
+            //
+            checkHdcAutoStartApp.AutoSize = true;
+            checkHdcAutoStartApp.Font = new Font("Tahoma", 12F);
+            checkHdcAutoStartApp.Location = new Point(14, 828);
+            checkHdcAutoStartApp.Name = "checkHdcAutoStartApp";
+            checkHdcAutoStartApp.Size = new Size(805, 33);
+            checkHdcAutoStartApp.TabIndex = 29;
+            checkHdcAutoStartApp.Text = "Automatically start Macro Deck Client on HarmonyOS device when connected";
+            checkHdcAutoStartApp.UseMnemonic = false;
+            checkHdcAutoStartApp.UseVisualStyleBackColor = true;
+            //
             // checkEnableAdb
-            // 
+            //
             checkEnableAdb.AutoSize = true;
             checkEnableAdb.Font = new Font("Tahoma", 12F);
             checkEnableAdb.Location = new Point(14, 699);
@@ -1029,6 +1057,8 @@ namespace SuchByte.MacroDeck.GUI.MainWindowViews
         private CheckBox checkEnableSsl;
         private Label labelSsl;
         private CheckBox checkEnableAdb;
+        private CheckBox checkEnableHdc;
+        private CheckBox checkHdcAutoStartApp;
         private Label label5;
         private CheckBox checkAutoStartUsb;
         private Label lblDotnetVersion;
