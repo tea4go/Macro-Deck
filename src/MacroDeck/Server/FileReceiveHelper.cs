@@ -1,6 +1,7 @@
 using System.Collections.Concurrent;
 using System.IO;
 using Serilog;
+using SuchByte.MacroDeck.Notifications;
 
 namespace SuchByte.MacroDeck.Server;
 
@@ -111,6 +112,9 @@ public static class FileReceiveHelper
 
             Logger.Information("开始接收文件：{FilePath}（大小 {FileSize} 字节，TransferId={TransferId}）",
                 filePath, fileSize, transferId);
+
+            NotificationManager.SystemNotification("开始接收文件",
+                $"正在接收：{Path.GetFileName(filePath)}", showBalloonTip: true);
         }
         catch (Exception ex)
         {
@@ -173,6 +177,9 @@ public static class FileReceiveHelper
             ctx.Stream.Close();
             Logger.Information("文件接收完成：{FilePath}（共 {Bytes} 字节，TransferId={TransferId}）",
                 ctx.FilePath, ctx.BytesWritten, transferId);
+
+            NotificationManager.SystemNotification("文件接收完成",
+                $"已保存：{Path.GetFileName(ctx.FilePath)}", showBalloonTip: true);
             return true;
         }
         catch (Exception ex)
