@@ -91,6 +91,10 @@ public class MainConfiguration
     [JsonProperty("Connection.BlockNewConnections")]
     public bool BlockNewConnections { get; set; }
 
+    /// <summary>客户端发送文件的保存目录。为空时回退到当前用户的“文档”目录。</summary>
+    [JsonProperty("FileReceive.SaveDirectory")]
+    public string FileReceiveSaveDirectory { get; set; } = "";
+
     /// <summary>界面语言名称</summary>
     [JsonProperty("Language")] public string Language { get; set; } = "English";
 

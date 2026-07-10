@@ -254,6 +254,7 @@ namespace SuchByte.MacroDeck.GUI
             // lblNumClientsConnected
             // 
             lblNumClientsConnected.Anchor = AnchorStyles.Bottom | AnchorStyles.Right;
+            lblNumClientsConnected.Cursor = Cursors.Hand;
             lblNumClientsConnected.Font = new Font("Tahoma", 9.75F, FontStyle.Regular, GraphicsUnit.Point, 0);
             lblNumClientsConnected.ForeColor = Color.White;
             lblNumClientsConnected.Location = new Point(1811, 1102);
@@ -264,6 +265,7 @@ namespace SuchByte.MacroDeck.GUI
             lblNumClientsConnected.Text = "0 clients connected";
             lblNumClientsConnected.TextAlign = ContentAlignment.MiddleRight;
             lblNumClientsConnected.UseMnemonic = false;
+            lblNumClientsConnected.Click += LblNumClientsConnected_Click;
             // 
             // navigation
             // 

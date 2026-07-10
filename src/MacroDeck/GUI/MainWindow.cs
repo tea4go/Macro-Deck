@@ -334,6 +334,28 @@ public partial class MainWindow : Form
     }
 
     /// <summary>
+    /// 当已连接客户端数量标签被点击时，打开客户端发送文件的接收目录。
+    /// </summary>
+    /// <param name="sender">触发事件的对象</param>
+    /// <param name="e">事件参数</param>
+    private void LblNumClientsConnected_Click(object? sender, EventArgs e)
+    {
+        try
+        {
+            var dir = FileReceiveHelper.GetReceivedFilesDirectory();
+            Process.Start(new ProcessStartInfo
+            {
+                FileName = dir,
+                UseShellExecute = true
+            });
+        }
+        catch (Exception ex)
+        {
+            Serilog.Log.Warning(ex, "打开接收文件目录失败");
+        }
+    }
+
+    /// <summary>
     /// Deck 按钮点击事件处理。
     /// 切换到 DeckView 并刷新按钮显示。
     /// </summary>

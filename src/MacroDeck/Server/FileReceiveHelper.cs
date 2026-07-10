@@ -25,12 +25,29 @@ public static class FileReceiveHelper
         public long BytesWritten { get; set; }
     }
 
-    /// <summary>接收文件保存目录（当前用户的“文档”目录，幂等创建）。</summary>
-    private static string GetReceivedFilesDirectory()
+    /// <summary>
+    /// 接收文件保存目录（幂等创建）。
+    /// 优先使用配置项 FileReceive.SaveDirectory；为空或创建失败时回退到当前用户的“文档”目录。
+    /// </summary>
+    public static string GetReceivedFilesDirectory()
     {
-        var dir = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
-        Directory.CreateDirectory(dir);
-        return dir;
+        var configured = SuchByte.MacroDeck.MacroDeck.Configuration.FileReceiveSaveDirectory;
+        if (!string.IsNullOrWhiteSpace(configured))
+        {
+            try
+            {
+                Directory.CreateDirectory(configured);
+                return configured;
+            }
+            catch (Exception ex)
+            {
+                Logger.Warning(ex, "配置的接收目录不可用，回退到文档目录：{Dir}", configured);
+            }
+        }
+
+        var fallback = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
+        Directory.CreateDirectory(fallback);
+        return fallback;
     }
 
     /// <summary>
