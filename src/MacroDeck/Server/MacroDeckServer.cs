@@ -323,9 +323,16 @@ public static class MacroDeckServer
 
             case JsonMethod.SEND_FILE_END:
             {
-                // 分块文件传输：结束。
-                var transferId = responseObject["TransferId"]?.ToString();
-                FileReceiveHelper.End(transferId ?? string.Empty);
+                // 分块文件传输：结束。落盘后回发确认消息，让客户端知道真正接收完成。
+                var transferId = responseObject["TransferId"]?.ToString() ?? string.Empty;
+                var success = FileReceiveHelper.End(transferId);
+                var ackObject = JObject.FromObject(new
+                {
+                    Method = JsonMethod.SEND_FILE_ACK.ToString(),
+                    TransferId = transferId,
+                    Success = success
+                });
+                Send(macroDeckClient, ackObject);
                 break;
             }
         }

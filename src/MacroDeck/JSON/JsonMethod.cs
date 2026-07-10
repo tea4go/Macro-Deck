@@ -43,5 +43,7 @@ public enum JsonMethod
     /// <summary>发送文件：数据分块（base64）</summary>
     SEND_FILE_CHUNK,
     /// <summary>发送文件：结束</summary>
-    SEND_FILE_END
+    SEND_FILE_END,
+    /// <summary>发送文件：服务端接收完成确认（回发给客户端）</summary>
+    SEND_FILE_ACK
 }

@@ -153,17 +153,18 @@ public static class FileReceiveHelper
     /// <summary>
     /// 结束一次文件传输。刷新并关闭写入流，从字典移除，记录保存路径。
     /// </summary>
-    public static void End(string transferId)
+    /// <returns>是否成功完成（流正常关闭）。未找到传输或关闭失败返回 false。</returns>
+    public static bool End(string transferId)
     {
         if (string.IsNullOrEmpty(transferId))
         {
-            return;
+            return false;
         }
 
         if (!Transfers.TryRemove(transferId, out var ctx))
         {
             Logger.Warning("SEND_FILE_END 未找到进行中的传输，TransferId={TransferId}", transferId);
-            return;
+            return false;
         }
 
         try
@@ -172,10 +173,12 @@ public static class FileReceiveHelper
             ctx.Stream.Close();
             Logger.Information("文件接收完成：{FilePath}（共 {Bytes} 字节，TransferId={TransferId}）",
                 ctx.FilePath, ctx.BytesWritten, transferId);
+            return true;
         }
         catch (Exception ex)
         {
             Logger.Error(ex, "SEND_FILE_END 关闭失败，TransferId={TransferId}", transferId);
+            return false;
         }
     }
 
