@@ -212,8 +212,10 @@ public class HdcServerHelper
         var port = MacroDeck.Configuration.HostPort;
         try
         {
-            // 先尝试清理旧转发（忽略失败）
-            RunHdc($"-t {serial} fport rm \"tcp:{port} tcp:{port}\"");
+            // 先尝试清理旧转发（忽略失败）。
+            // 注意：hdc 的 "fport rm" 需要两个独立参数（本地节点、远端节点），
+            // 不能把 "tcp:port tcp:port" 用引号包成单个参数，否则匹配不到、删不掉。
+            RunHdc($"-t {serial} fport rm tcp:{port} tcp:{port}");
 
             // 建立新的反向转发
             RunHdc($"-t {serial} rport tcp:{port} tcp:{port}");
