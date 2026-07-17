@@ -236,6 +236,11 @@ public static class MacroDeckServer
                 Logger.Information("{ClientId} 已连接", macroDeckClient.ClientId);
                 break;
 
+            case JsonMethod.PING:
+                // 客户端心跳：立即回发 PONG，否则客户端会因心跳超时主动断开。
+                Send(macroDeckClient, JObject.FromObject(new { Method = JsonMethod.PONG.ToString() }));
+                break;
+
             case JsonMethod.BUTTON_PRESS:
             case JsonMethod.BUTTON_RELEASE:
             case JsonMethod.BUTTON_LONG_PRESS:

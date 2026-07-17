@@ -45,5 +45,9 @@ public enum JsonMethod
     /// <summary>发送文件：结束</summary>
     SEND_FILE_END,
     /// <summary>发送文件：服务端接收完成确认（回发给客户端）</summary>
-    SEND_FILE_ACK
+    SEND_FILE_ACK,
+    /// <summary>客户端心跳请求</summary>
+    PING,
+    /// <summary>服务端心跳响应（回发给客户端）</summary>
+    PONG
 }
