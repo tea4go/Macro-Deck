@@ -89,3 +89,12 @@ powershell -ExecutionPolicy Bypass -File .\test-macrodeck.ps1
 ## 测试覆盖
 - 单元测试：`tests/MacroDeck.Tests/`，覆盖变量名规范化、字符串加解密、模板渲染、条件动作序列化
 - E2E 测试：`test-macrodeck.ps1`，验证端口、REST API、WebSocket 握手、启动日志
+
+## 关联客户端项目
+
+本仓库为桌面服务端。手机端客户端在以下两个独立仓库：
+
+- **Android / iOS 客户端**：`C:\MyWork\GitCode\Macro-Deck-Client-App`（Ionic + Angular + Capacitor，含 `android/`、`ios/` 原生工程）
+- **HarmonyOS 客户端**：`C:\MyWork\GitCode\Macro-Deck-Client-Hap`（ArkTS，hvigor 构建）
+
+**同步修改约定**：涉及手机端行为的改动（如 WebSocket 消息协议、握手字段、按钮事件、配对流程等），必须在安卓（App）与鸿蒙（Hap）两个客户端仓库同步实现，避免两端协议或行为不一致。修改一端后需检查另一端是否需要对应更新。
