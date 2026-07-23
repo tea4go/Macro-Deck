@@ -1,5 +1,7 @@
 using System.Collections.Concurrent;
 using System.IO;
+using System.Threading;
+using System.Windows.Forms;
 using Serilog;
 using SuchByte.MacroDeck.Notifications;
 
@@ -180,6 +182,12 @@ public static class FileReceiveHelper
 
             NotificationManager.SystemNotification("文件接收完成",
                 $"已保存：{Path.GetFileName(ctx.FilePath)}", showBalloonTip: true);
+
+            // 图片文件接收完成后，将保存的完整本地路径复制到剪贴板，便于直接粘贴引用
+            if (IsImageFile(ctx.FilePath))
+            {
+                CopyPathToClipboard(ctx.FilePath);
+            }
             return true;
         }
         catch (Exception ex)
@@ -187,6 +195,40 @@ public static class FileReceiveHelper
             Logger.Error(ex, "SEND_FILE_END 关闭失败，TransferId={TransferId}", transferId);
             return false;
         }
+    }
+
+    /// <summary>按扩展名判断是否为常见图片文件。</summary>
+    private static bool IsImageFile(string filePath)
+    {
+        var ext = Path.GetExtension(filePath).ToLowerInvariant();
+        return ext is ".jpg" or ".jpeg" or ".png" or ".gif" or ".bmp" or ".webp" or ".tiff" or ".ico" or ".svg";
+    }
+
+    /// <summary>在 STA 线程上将文本复制到剪贴板（带少量重试），供接收线程调用。</summary>
+    private static void CopyPathToClipboard(string path)
+    {
+        for (var i = 0; i < 5; i++)
+        {
+            if (i > 0) Thread.Sleep(150);
+
+            Exception? threadEx = null;
+            var thread = new Thread(() =>
+            {
+                try { Clipboard.SetText(path); }
+                catch (Exception ex) { threadEx = ex; }
+            });
+            thread.SetApartmentState(ApartmentState.STA);
+            thread.Start();
+            thread.Join();
+
+            if (threadEx == null)
+            {
+                Logger.Information("图片路径已复制到剪贴板：{FilePath}", path);
+                return;
+            }
+        }
+
+        Logger.Warning("图片路径复制到剪贴板失败：{FilePath}", path);
     }
 
     /// <summary>中止一个传输：关闭流并删除半成品文件。</summary>
