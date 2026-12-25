@@ -31,6 +31,8 @@ dotnet add package SuchByte.MacroDeck
 此包仅为**编译期引用**——运行时由 Macro Deck 宿主提供程序集，因此不会被复制到插件的输出目录。
 
 # 手机伴侣 App
+[鸿蒙原生客户端（手机、平板、鸿蒙 PC）及上架准备](harmony/README.md)
+
 [仓库地址](https://github.com/Macro-Deck-App/Macro-Deck-Client-App)
 
 [Google Play](https://play.google.com/store/apps/details?id=com.suchbyte.macrodeck)

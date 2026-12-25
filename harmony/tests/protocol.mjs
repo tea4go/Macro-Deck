@@ -1,0 +1,144 @@
+import assert from 'node:assert/strict'
+// 直接验证生产布局器，覆盖真实计时节点的缺省值。
+import { layout, cellSize, arc, timeLabel } from '../entry/src/main/ets/pages/Layout.ts'
+// 使用可控时钟校验手势期间的同步策略。
+import { SliderSync } from '../entry/src/main/ets/pages/SliderSync.ts'
+import { readFileSync } from 'node:fs'
+// 以纯函数校验原生消息，不依赖可用的电脑端或真实凭据。
+import { endpoint, socketUrl, request, target, interaction, patchTree, control, labelOf } from '../entry/src/main/ets/pages/Protocol.ts'
+
+const read = path => readFileSync(new URL(path, import.meta.url), 'utf8')
+const app = JSON.parse(read('../AppScope/app.json5')).app
+const module = JSON.parse(read('../entry/src/main/module.json5')).module
+// 校验商店图标与启动器原图完全一致，避免误传构建后缩小的图片。
+const icon = readFileSync(new URL('../store/Macro-Panel-1024.png', import.meta.url))
+assert.equal(icon.subarray(0,8).toString('hex'), '89504e470d0a1a0a')
+assert.equal(icon.readUInt32BE(16), 1024)
+assert.equal(icon.readUInt32BE(20), 1024)
+assert.ok(icon.length < 3000000)
+assert.equal(app.icon, '$media:keypad')
+assert.equal(module.abilities[0].icon, app.icon)
+assert.equal(module.abilities[0].startWindowIcon, app.icon)
+assert.ok(icon.equals(readFileSync(new URL('../AppScope/resources/base/media/keypad.png', import.meta.url))))
+// 确保商店名与桌面名称一致。
+assert.equal(JSON.parse(read('../AppScope/resources/base/element/string.json')).string.find(s=>s.name==='app_name').value,'Macro Panel')
+const hdc = read('../../src/MacroDeck/Server/HdcServerHelper.cs')
+assert.ok(hdc.includes('BundleName = "' + app.bundleName + '"'))
+assert.ok(hdc.includes('AbilityName = "' + module.mainElement + '"'))
+assert.deepEqual(module.deviceTypes, ['phone', 'tablet', '2in1'])
+assert.deepEqual(module.requestPermissions, [{name: 'ohos.permission.INTERNET'}])
+
+// 校验根地址与端口，拒绝错配加密选项、附带账号和自定义路径的地址。
+assert.equal(endpoint('deck.local', false), 'http://deck.local:8193')
+assert.equal(endpoint('deck.local', true), 'https://deck.local:8194')
+assert.equal(endpoint('http://172.20.10.11:8193/', false), 'http://172.20.10.11:8193')
+assert.equal(endpoint('https://host:9010', true), 'https://host:9010')
+for (const bad of ['', 'host:0', 'a:b:c', 'host:8194', 'https://host', 'http://user@host', 'http://host/path', 'host:65536']) {
+  assert.equal(endpoint(bad, false), '')
+}
+// 握手票据中的特殊字符不应被解析为其他查询参数。
+assert.equal(socketUrl(endpoint('host', true), 'a+b&c='), 'wss://host:8194/ws/ui?ticket=a%2Bb%26c%3D')
+assert.deepEqual(JSON.parse(request('1', 'RegisterClient', ['test'])), {
+  protocolVersion: 1, kind: 'request', id: '1', type: 'RegisterClient', payload: ['test']
+})
+// 模拟禁用区域和普通控件，断言不会错误激活其他节点。
+const root = {id:'root', type:'stack', children:[
+  {id:'disabled', type:'group', properties:{modifiers:{disabled:true}}, children:[
+    {id:'blocked',type:'button',properties:{events:['press']}}
+  ]},
+  {id:'action',type:'button',properties:{events:['press'],text:'开始'}},
+  {id:'volume',type:'ui.slider',properties:{level:0.2,events:['adjust','change']}}
+]}
+// 3.1.2 的滑块类型和天气文案来自组件树，不直接显示外层类型名。
+assert.equal(control(root.children,'slider').id,'volume')
+assert.equal(labelOf(root.children[1],{}),'开始')
+assert.equal(labelOf({properties:{text:{$localized:{scope:'weather',key:'empty'}}}}, {'weather:empty':'无位置'}),'无位置')
+assert.equal(target(root,'press').id,'action')
+assert.equal(target(root,'press','blocked'),undefined)
+assert.equal(target(root,'change','volume').id,'volume')
+assert.equal(target(root,'long-press'),undefined)
+assert.deepEqual(JSON.parse(request('2','SendUiEvent',interaction('s',4,'volume','change',0))).payload,
+  [{sessionId:'s',revision:4,nodeId:'volume',name:'change',data:0}])
+// 事件增量只更新对应版本，结构变化必须退回完整快照。
+const patch = {fromRevision:4,toRevision:5,operations:[
+  {op:'set-properties',nodeId:'volume',properties:{level:0.8}},
+  {op:'set-properties',nodeId:'action',removedProperties:['text']}
+]}
+const next = patchTree(root,4,patch)
+assert.equal(next.children[2].properties.level,0.8)
+assert.equal(root.children[2].properties.level,0.2)
+assert.equal(next.children[1].properties.text,undefined)
+assert.equal(patchTree(root,3,patch),undefined)
+assert.equal(patchTree(root,5,patch),undefined)
+assert.equal(patchTree(root,4,{...patch,operations:[{op:'insert-node'}]}),undefined)
+// 模拟计时器由普通读数切换到结束按钮，失败时原树不可被部分修改。
+const structure = patchTree(root,4,{...patch,operations:[
+  {op:'insert-node',parentId:'root',node:{id:'temp',type:'ui.text'}},
+  {op:'move-node',nodeId:'temp',parentId:'root',index:0},
+  {op:'replace-node',nodeId:'temp',node:{id:'done',type:'ui.button'}},
+  {op:'remove-node',nodeId:'volume'}
+]})
+assert.deepEqual(structure.children.map(n=>n.id),['done','disabled','action'])
+assert.equal(root.children[2].id,'volume')
+assert.equal(patchTree(root,4,{...patch,operations:[{op:'move-node',nodeId:'disabled',parentId:'blocked'}]}),undefined)
+assert.equal(patchTree(root,4,{...patch,operations:[{op:'insert-node',parentId:'root',node:root.children[1]}]}),undefined)
+assert.equal(patchTree(root,4,{...patch,operations:[{op:'set-properties',nodeId:'missing'}]}),undefined)
+// 模拟每秒一百次移动，预览最多每秒二十次，期间的回显不改变手指位置。
+const sync = new SliderSync()
+sync.begin()
+const sent = []
+for (let ms = 0; ms < 1000; ms += 10) {
+  if (sync.preview(ms / 1000, ms)) sent.push(ms)
+  assert.equal(sync.accept(0.1), false)
+}
+assert.equal(sent.length, 20)
+assert.ok(sent.every((time, index) => time === index * 50))
+// 松手时立即补齐最终值，忽略过期预览；确认后允许其他设备更新。
+assert.equal(sync.finish(0.99), true)
+assert.equal(sync.accept(0.95), false)
+assert.equal(sync.accept(0.99), true)
+assert.equal(sync.accept(0.42), true)
+// 相同档位不重复提交预览，取消后不再产生拖动事件。
+sync.begin()
+assert.equal(sync.preview(0, 1100), true)
+assert.equal(sync.preview(0, 1200), false)
+assert.equal(sync.finish(0), false)
+sync.reset()
+assert.equal(sync.accept(0.25), true)
+assert.equal(sync.preview(0.5, 1400), false)
+// 手机、平板和桌面窗口等比展示整张网格，过窄时保留触摸下限。
+for (const [w,h] of [[410,800],[760,390],[1024,768],[1600,900]]) {
+  const size = cellSize(w,h,5,3,7)
+  assert.ok(size*5+28 <= w && size*3+14 <= h)
+}
+assert.equal(cellSize(200,300,10,6,7),46)
+// 运行时省略 rate；暂停和剩余时长由主机锚点计算。
+const anchor = '2026-12-25T07:00:00Z'
+const now = Date.parse(anchor)
+const timer = {id:'t',type:'macrodeck.progress-text',properties:{
+  format:'elapsed',value:{$progress:{positionMs:9408,anchor}},size:{basis:0.19}
+}}
+assert.equal(timeLabel(timer,now+2000),'0:11')
+timer.properties.value.$progress.rate=0
+assert.equal(timeLabel(timer,now+60000),'0:09')
+timer.properties.format='remaining'
+timer.properties.value.$progress={positionMs:0,durationMs:1999,anchor}
+assert.equal(timeLabel(timer,now),'0:01')
+assert.equal(timeLabel(timer,now+3000),'0:00')
+// 装饰在下，命中区域在上，圆环从十二点开始并保持比例。
+const ring = {id:'g',type:'ui.gauge',properties:{startAngle:0,endAngle:360,thickness:{basis:0.1}}}
+const rendered = layout({id:'r',type:'ui.layer',properties:{events:['press']},children:[ring,timer]},100,100)
+assert.deepEqual(rendered.map(p=>p.kind),['ui.gauge','macrodeck.progress-text','hit'])
+const points = arc(rendered[0],0.25)
+assert.deepEqual(points[0],[50,5])
+assert.equal(points.at(-1)[0],95)
+// 结束态是带两个文本子项的按钮，不能叠放文字。
+const finished = layout({id:'b',type:'ui.button',properties:{justify:'center',gap:{basis:0.03}},
+  children:[timer,{id:'hint',type:'ui.text',properties:{maxLines:2}}]},100,100)
+assert.ok(finished[0].box.y+finished[0].box.h < finished[1].box.y)
+// 自定义组件按节点类型排版，嵌套网格和禁用区域不依赖业务名称。
+const grid = layout({id:'grid',type:'ui.grid',properties:{columns:2,modifiers:{disabled:true}},
+  children:[{id:'s',type:'ui.slider'},{id:'a',type:'ui.text'}]},160,80)
+assert.equal(grid[0].box.x,80)
+assert.equal(grid[1].disabled,true)
+console.log('原生协议、三端网格、滑块同步、递归布局和计时校验通过')

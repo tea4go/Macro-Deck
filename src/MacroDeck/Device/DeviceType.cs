@@ -14,5 +14,7 @@ public enum DeviceType
     /// <summary>iOS 客户端</summary>
     iOS,
     /// <summary>Stream Deck 硬件设备</summary>
-    StreamDeck
+    StreamDeck,
+    /// <summary>鸿蒙手机、平板和 PC 客户端</summary>
+    HarmonyOS
 }

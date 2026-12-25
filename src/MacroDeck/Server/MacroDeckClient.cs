@@ -64,6 +64,7 @@ public class MacroDeckClient
                 case DeviceType.Android:
                 case DeviceType.StreamDeck:
                 case DeviceType.iOS:
+                case DeviceType.HarmonyOS:
                     DeviceClass = DeviceClass.SoftwareClient;
                     DeviceMessage = new SoftwareClientMessage();
                     break;

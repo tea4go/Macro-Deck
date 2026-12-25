@@ -24,7 +24,7 @@ public class HdcServerHelper
     private static readonly string HdcPath = Path.Combine(ApplicationPaths.MainDirectoryPath, HdcFolderName, "hdc.exe");
 
     /// <summary>HAP 客户端包名</summary>
-    private const string BundleName = "com.macropanel.hap";
+    private const string BundleName = "com.tea4go.macrodeck";
 
     /// <summary>HAP 客户端入口 Ability 名称</summary>
     private const string AbilityName = "EntryAbility";
