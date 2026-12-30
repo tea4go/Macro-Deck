@@ -5,7 +5,9 @@ import { common } from '@kit.AbilityKit'
 import { image } from '@kit.ImageKit'
 import { Host, Body, forget } from './Host'
 // 在原生层解析资源引用和控件类型。
-import { endpoint, Folder, Widget, UiNode, patchTree, interaction, target } from './Protocol'
+// 触觉反馈只在本地执行，不改变主机事件。
+import { vibrator } from '@kit.SensorServiceKit'
+import { endpoint, Folder, Widget, UiNode, patchTree, interaction, target, touchDuration } from './Protocol'
 
 // 拖动状态独立于主机快照。
 import { NodeRenderer } from './NodeRenderer'
@@ -69,6 +71,10 @@ struct Index {
   // 保存最近的连接偏好，不把配对码写入磁盘。
   @State address: string = ''
   @State secure: boolean = false
+  // 触觉偏好与配对凭据分开保存。
+  @State haptics: boolean = true
+  private secondPulse: number = -1
+  private softEffect: boolean = false
   @State code: string = ''
   @State status: string = ''
   @State busy: boolean = false
@@ -95,12 +101,17 @@ struct Index {
   private history: string[] = []
 
   aboutToAppear(): void {
+    // 预先探测系统预设，避免触摸时等待能力查询。
+    try {
+      vibrator.isSupportEffect('haptic.effect.soft').then((ok: boolean) => { this.softEffect = ok }).catch(() => {})
+    } catch { /* 无振动器的设备仍可使用面板 */ }
     // 复用原有地址和客户端标识，不迁移旧版授权。
     try {
       this.store = preferences.getPreferencesSync(this.getUIContext().getHostContext() as common.UIAbilityContext, { name: 'deck' })
       this.clientId = this.store.getSync('id', '') as string
       this.address = this.store.getSync('address', '') as string
       this.secure = this.store.getSync('secure', false) as boolean
+      this.haptics = this.store.getSync('haptics', true) as boolean
     } catch { this.status = '本地设置不可用' }
   }
 
@@ -121,6 +132,8 @@ struct Index {
   aboutToDisappear(): void { this.stop('') }
 
   private stop(reason: string): void {
+    // 不在离开面板后补发双击的第二次震动。
+    clearTimeout(this.secondPulse)
     // 先作废在途请求，再释放网络资源。
     this.generation++
     clearTimeout(this.retry)
@@ -307,12 +320,47 @@ struct Index {
     } else return
   }
 
+  // 系统预设不可用时按毫秒反馈，遵循系统触摸震动设置。
+  private pulse(ms: number): void {
+    if (!this.haptics || !this.online) return
+    try {
+      // 长按直接使用定时震动，避免硬触感预设在部分机型上过短。
+      if (ms !== 15 || !this.softEffect) {
+        vibrator.startVibration({ type: 'time', duration: ms }, { usage: 'touch' }).catch(() => {})
+      } else {
+        // 预设调用失败时退回短震，后续按键不重复尝试失败的预设。
+        vibrator.startVibration({ type: 'preset', effectId: 'haptic.effect.soft', count: 1 }, { usage: 'touch' }).catch(() => {
+          this.softEffect = false
+          this.pulse(ms)
+        })
+      }
+    } catch { /* 设备不支持时不阻断按键 */ }
+  }
+
+  // 开启时立即试震，关闭时取消待发的第二个脉冲。
+  private setHaptics(enabled: boolean): void {
+    this.haptics = enabled
+    clearTimeout(this.secondPulse)
+    if (enabled) this.pulse(15)
+    try {
+      this.store?.putSync('haptics', enabled)
+      this.store?.flush().catch(() => { this.status = '触觉设置未保存' })
+    } catch { this.status = '触觉设置未保存' }
+  }
+
   private emit(card: Card, event: string, value?: number | boolean, id?: string): void {
     // 以最新版本派发，禁用、过期或不支持的动作一律跳过。
     const host = this.host
     if (!host || !card.tree || !this.cards.some(c => c.session === card.session)) return
     const node = target(card.tree, event, id)
     if (!node) return
+    // 校验通过即反馈，双击由本地定时器分隔两次短震。
+    const ms = touchDuration(event, node.type)
+    if (this.haptics && ms > 0) {
+      clearTimeout(this.secondPulse)
+      this.pulse(ms)
+      if (event === 'double-press') this.secondPulse = setTimeout(() => this.pulse(ms), 90)
+    }
     host.call('SendUiEvent', interaction(card.session, card.revision, node.id, event, value)).then(reply => {
       if (host === this.host) this.status = reply.accepted ? '' : '主机未接受此操作'
     }).catch(() => { if (host === this.host) this.status = '未收到动作确认，请检查电脑状态' })
@@ -386,14 +434,24 @@ struct Index {
                   Button(f.name).width('100%').onClick(() => {
                     this.optionsOpen = false
                     if (this.folder !== f.id) {
+                      // 仅对手动选择目录反馈，主机推送的跳转不重复震动。
+                      this.pulse(10)
                       this.history.push(this.folder)
                       this.showFolder(f.id)
                     }
                   })
                 }, (f: Folder) => f.id)
               }
-            }.constraintSize({ maxHeight: this.heightVp * 0.45 })
+            // 横屏时为触觉开关和断开按钮留出空间。
+            }.constraintSize({ maxHeight: Math.max(44, Math.min(this.heightVp * 0.45, this.heightVp - 230)) })
           }
+          // 面板菜单中提供本机触觉开关。
+          Row() {
+            Text('触觉反馈').fontColor($r('app.color.primary_text'))
+            Blank()
+            Toggle({ type: ToggleType.Switch, isOn: this.haptics }).accessibilityText('触觉反馈')
+              .onChange(enabled => this.setHaptics(enabled))
+          }.width('100%')
           Button('断开连接').width('100%').backgroundColor($r('app.color.tab'))
             .fontColor($r('app.color.primary_text')).onClick(() => this.stop('已断开'))
         }.padding(16).width(216).borderRadius(20).backgroundColor($r('app.color.surface'))

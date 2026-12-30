@@ -38,7 +38,22 @@ const hdc = read('../../src/MacroDeck/Server/HdcServerHelper.cs')
 assert.ok(hdc.includes('BundleName = "' + app.bundleName + '"'))
 assert.ok(hdc.includes('AbilityName = "' + module.mainElement + '"'))
 assert.deepEqual(module.deviceTypes, ['phone', 'tablet', '2in1'])
-assert.deepEqual(module.requestPermissions, [{name: 'ohos.permission.INTERNET'}])
+// 仅新增触摸震动权限；拖动不反馈，按键事件按主机声明区分。
+import { touchDuration } from '../entry/src/main/ets/pages/Protocol.ts'
+assert.deepEqual(module.requestPermissions, [{name: 'ohos.permission.INTERNET'}, {name: 'ohos.permission.VIBRATE'}])
+for (const event of ['tap','press','double-press']) assert.equal(touchDuration(event,'ui.button'),15)
+assert.equal(touchDuration('long-press','ui.button'),50)
+assert.equal(touchDuration('change','ui.toggle'),15)
+for (const event of ['change','drag','drag-end']) assert.equal(touchDuration(event,'ui.slider'),0)
+// 复现真机按下、长按、松开、短按的分发顺序，仅统计有效事件。
+for (const [events,expected] of [
+  [['press-start'],[15]], [['press-end'],[15]], [['press-start','press-end'],[15,15]],
+  [['long-press'],[50]], [['press'],[15]]
+]) {
+  const button={id:'test',type:'ui.button',properties:{events}}
+  const pulses=['press-start','long-press','press-end','press'].filter(e=>target(button,e,'test'))
+  assert.deepEqual(pulses.map(e=>touchDuration(e,button.type)),expected)
+}
 
 // 校验根地址与端口，拒绝错配加密选项、附带账号和自定义路径的地址。
 assert.equal(endpoint('deck.local', false), 'http://deck.local:8193')

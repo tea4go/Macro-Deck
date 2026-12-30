@@ -9,6 +9,14 @@ export function endpoint(input: string, secure: boolean): string {
   return scheme + parts[0].toLowerCase() + ':' + port
 }
 
+// 调用前已校验节点声明，因此普通点击不会额外收到按下和松开反馈。
+export function touchDuration(event: string, kind: string): number {
+  if (event === 'long-press') return 50
+  if (event === 'press-start' || event === 'press-end') return 15
+  if (event === 'press' || event === 'tap' || event === 'double-press') return 15
+  return event === 'change' && kind === 'ui.toggle' ? 15 : 0
+}
+
 // 只生成配对主机下的资源路径，节点不能指定下载域名。
 export function imagePath(id: string, hash: string): string {
   if (!id || id === '.' || id === '..') return ''
