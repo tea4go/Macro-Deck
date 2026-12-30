@@ -78,14 +78,54 @@ export interface UiNode {
   children?: UiNode[]
 }
 
-// 纯文本直接展示，翻译引用从主机当前语言的词典解析。
+// 主机词条可带 {name} 占位符，按官方客户端规则替换参数并支持花括号转义。
+function formatTemplate(template: string, args: Record<string, Object> | undefined,
+  dictionary: Record<string, string>, depth: number): string {
+  // 限制嵌套解析层级，避免异常自引用阻塞界面。
+  if (depth > 8) return template
+  // 占位符只接受合法标识符，缺失参数保留原样以便定位主机词条问题。
+  return template.replace(/\{\{|\}\}|\{([A-Za-z_][A-Za-z0-9_]*)\}/g, (match: string, name: string): string => {
+    if (match === '{{') return '{'
+    if (match === '}}') return '}'
+    if (!args || !name) return match
+    const value = args[name]
+    if (value === undefined) return match
+    if (typeof value === 'string') return value
+    if (typeof value === 'number') return String(value)
+    if (typeof value === 'boolean') return value ? 'true' : 'false'
+    // 参数本身可能是嵌套本地化引用，按同一词典递归展开。
+    if (typeof value === 'object' && value !== null) {
+      return localize(value, dictionary, depth + 1)
+    }
+    return match
+  })
+}
+
+// 解析 $localized 引用，按 count 支持复数词条回退，与官方 translate 保持一致。
+function localize(value: Object | undefined, dictionary: Record<string, string>, depth: number): string {
+  if (depth > 8) return ''
+  if (typeof value === 'string') return value
+  const ref = (value as Record<string, Object> | undefined)?.['$localized'] as Record<string, Object> | undefined
+  if (!ref) return ''
+  const scope = ref['scope']
+  const key = ref['key']
+  if (typeof scope !== 'string' || typeof key !== 'string') return ''
+  const args = ref['arguments'] as Record<string, Object> | undefined
+  const qualified = scope + ':' + key
+  let template = dictionary[qualified]
+  if (template === undefined && args && typeof args['count'] === 'number') {
+    const plural = (args['count'] as number) === 1 ? '.One' : '.Other'
+    template = dictionary[qualified + plural] ?? dictionary[qualified + '.Other']
+  }
+  if (template === undefined) return ''
+  return formatTemplate(template, args, dictionary, depth)
+}
+
+// 纯文本直接展示，翻译引用从主机当前语言的词典解析并代入模板参数。
 export function labelOf(node: UiNode, dictionary: Record<string, string>): string {
   const text = node.properties?.['text']
   if (typeof text === 'string') return text
-  const ref = (text as Record<string, Object> | undefined)?.['$localized'] as Record<string, Object> | undefined
-  if (!ref) return ''
-  const key = String(ref['scope']) + ':' + String(ref['key'])
-  return dictionary[key] ?? ''
+  return localize(text, dictionary, 0)
 }
 
 // 组件类型带 ui 命名空间，不能使用外层 Widget 的展示名判断。

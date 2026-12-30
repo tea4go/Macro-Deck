@@ -112,6 +112,11 @@ function intrinsic(n: UiNode, unit: number, horizontal: boolean, depth: number):
   return unit * 0.35
 }
 
+// 原生布局选择响应式分支时沿用同一套固有尺寸估算。
+export function intrinsicLength(n: UiNode, unit: number, horizontal: boolean): number {
+  return intrinsic(n, unit, horizontal, 0)
+}
+
 // 递归布局后按绘制顺序输出叶子和交互区域，禁止按外层业务类型硬编码。
 export function layout(root: UiNode, width: number, height: number): Part[] {
   const parts: Part[] = []

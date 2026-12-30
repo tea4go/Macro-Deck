@@ -86,6 +86,18 @@ const root = {id:'root', type:'stack', children:[
 assert.equal(control(root.children,'slider').id,'volume')
 assert.equal(labelOf(root.children[1],{}),'开始')
 assert.equal(labelOf({properties:{text:{$localized:{scope:'weather',key:'empty'}}}}, {'weather:empty':'无位置'}),'无位置')
+// 天气温度等带参数词条按主机模板替换，缺失参数和转义花括号保持官方行为。
+assert.equal(labelOf({properties:{text:{$localized:{scope:'weather',key:'temp',arguments:{value:9}}}}}, {'weather:temp':'{value}°'}),'9°')
+assert.equal(labelOf({properties:{text:{$localized:{scope:'w',key:'escaped'}}}}, {'w:escaped':'{{x}}'}),'{x}')
+assert.equal(labelOf({properties:{text:{$localized:{scope:'w',key:'partial',arguments:{other:1}}}}}, {'w:partial':'{value}°'}),'{value}°')
+// 嵌套本地化参数与 count 复数词条按官方规则递归展开。
+assert.equal(labelOf({properties:{text:{$localized:{scope:'weather',key:'line',arguments:{
+  value:{$localized:{scope:'weather',key:'temp',arguments:{value:5}}}}}}}},
+  {'weather:line':'{value}','weather:temp':'{value}°'}),'5°')
+assert.equal(labelOf({properties:{text:{$localized:{scope:'w',key:'items',arguments:{count:1}}}}},
+  {'w:items.One':'{count} item','w:items.Other':'{count} items'}),'1 item')
+assert.equal(labelOf({properties:{text:{$localized:{scope:'w',key:'items',arguments:{count:2}}}}},
+  {'w:items.One':'{count} item','w:items.Other':'{count} items'}),'2 items')
 assert.equal(target(root,'press').id,'action')
 assert.equal(target(root,'press','blocked'),undefined)
 assert.equal(target(root,'change','volume').id,'volume')
