@@ -17,6 +17,12 @@ export function touchDuration(event: string, kind: string): number {
   return event === 'change' && kind === 'ui.toggle' ? 15 : 0
 }
 
+// 主动断开或连接尚未完成时禁止重复连接。
+export function resumeAction(enabled: boolean, busy: boolean, online: boolean): string {
+  if (!enabled || busy) return 'skip'
+  return online ? 'check' : 'connect'
+}
+
 // 只生成配对主机下的资源路径，节点不能指定下载域名。
 export function imagePath(id: string, hash: string): string {
   if (!id || id === '.' || id === '..') return ''

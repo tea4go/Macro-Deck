@@ -7,7 +7,7 @@ import { Host, Body, forget } from './Host'
 // 在原生层解析资源引用和控件类型。
 // 触觉反馈只在本地执行，不改变主机事件。
 import { vibrator } from '@kit.SensorServiceKit'
-import { endpoint, Folder, Widget, UiNode, patchTree, interaction, target, touchDuration } from './Protocol'
+import { endpoint, Folder, Widget, UiNode, patchTree, interaction, target, touchDuration, resumeAction } from './Protocol'
 
 // 拖动状态独立于主机快照。
 import { NodeRenderer } from './NodeRenderer'
@@ -99,6 +99,10 @@ struct Index {
   private attempts: number = 0
   private generation: number = 0
   private history: string[] = []
+  // 区分用户主动断开与页面临时隐藏。
+  private foreground: boolean = false
+  private resumeEnabled: boolean = false
+  private visibilityEpoch: number = 0
 
   aboutToAppear(): void {
     // 预先探测系统预设，避免触摸时等待能力查询。
@@ -112,6 +116,9 @@ struct Index {
       this.address = this.store.getSync('address', '') as string
       this.secure = this.store.getSync('secure', false) as boolean
       this.haptics = this.store.getSync('haptics', true) as boolean
+      // 兼容旧版本已保存的配对地址。
+      this.resumeEnabled = !!this.address && (this.store.getSync('resume', true) as boolean)
+      this.folder = this.store.getSync('lastFolder', '') as string
     } catch { this.status = '本地设置不可用' }
   }
 
@@ -120,13 +127,55 @@ struct Index {
     // 先关闭菜单，避免误断开。
     if (this.optionsOpen) { this.optionsOpen = false; return true }
     if (!this.online && !this.busy) return false
-    this.stop('已断开')
+    this.disconnect()
     return true
   }
 
+  // 只保存恢复意愿及目录，不保存配对码或访问令牌。
+  private remember(enabled: boolean): void {
+    this.resumeEnabled = enabled
+    try {
+      this.store?.putSync('resume', enabled)
+      this.store?.putSync('lastFolder', enabled ? this.folder : '')
+      this.store?.flush().catch(() => {})
+    } catch { this.status = '无法保存连接偏好' }
+  }
+
+  // 主动断开和取消优先于自动恢复。
+  private disconnect(): void {
+    this.remember(false)
+    this.history = []
+    this.folder = ''
+    this.stop('已断开')
+  }
+
   onPageHide(): void {
-    // 回到前台时由用户重新选择连接。
-    if (this.online || this.busy) this.stop('连接已暂停')
+    // 保留现有会话，停止后台重试和延迟震动。
+    this.foreground = false
+    this.visibilityEpoch++
+    this.optionsOpen = false
+    clearTimeout(this.secondPulse)
+    if (this.busy && !this.host) this.stop('连接已暂停')
+  }
+
+  onPageShow(): void {
+    // 冷启动直接续期，短暂离开则检查原实时通道。
+    if (this.foreground) return
+    this.foreground = true
+    const epoch = ++this.visibilityEpoch
+    const action = resumeAction(this.resumeEnabled, this.busy, this.online)
+    if (action === 'skip') return
+    const host = this.host
+    if (action === 'connect' || !host) {
+      this.attempts = 0
+      this.connect(true)
+      return
+    }
+    // 同步当前目录，不重放按钮事件，忽略上一次前台探测的迟到结果。
+    host.call('ReportFolderChanged', { folderId: this.folder, clientId: this.clientId,
+      isResync: true } as Report, 3000).catch(() => {
+      if (this.host === host && epoch === this.visibilityEpoch) this.connect(true)
+    })
   }
 
   aboutToDisappear(): void { this.stop('') }
@@ -149,14 +198,14 @@ struct Index {
     this.locks = 0
     this.cards = []
     this.folders = []
-    this.history = []
     this.status = reason
   }
 
   private retryLater(reason: string): void {
     // 自动重连只恢复订阅，不重复配对或补发按键事件。
     this.stop(reason)
-    if (this.attempts >= 3) return
+    // 后台断网等返回前台再恢复。
+    if (!this.foreground || this.attempts >= 3) return
     this.busy = true
     this.attempts++
     this.status = reason + '，正在重连 ' + this.attempts + '/3'
@@ -170,12 +219,19 @@ struct Index {
       this.status = '请检查地址、加密选项与六位配对码'
       return
     }
-    if (!retry) this.attempts = 0
+    // 手动发起连接时清除上一主机的导航路径。
+    if (!retry) {
+      this.attempts = 0
+      this.history = []
+      this.folder = ''
+      this.remember(false)
+    }
     this.stop('正在验证主机授权…')
     this.busy = true
     const host = new Host(base)
     this.host = host
-    const code = this.code
+    // 自动恢复只使用安全存储的授权。
+    const code = retry ? '' : this.code
     this.code = ''
     try {
       // 连接对象的身份用于排除上一次连接的迟到通知。
@@ -192,13 +248,20 @@ struct Index {
       this.busy = false
       this.online = true
       this.attempts = 0
+      // 仅保留当前配置仍有效的返回路径。
+      this.history = this.history.filter(id => this.folders.some(f => f.id === id))
+      this.resumeEnabled = true
       this.showFolder(retry ? this.folder : '')
     } catch (err) {
       if (this.host !== host) return
       // 只展示客户端生成的中文错误信息。
       const message = err instanceof Error && /^[一-龥]/.test(err.message) ? err.message : '连接失败，请检查网络、证书和主机地址'
       if (retry && !message.includes('配对码')) this.retryLater(message)
-      else this.stop(message)
+      else {
+        // 授权失效时停止自动尝试，网络问题不清除偏好。
+        if (message.includes('配对码')) this.remember(false)
+        this.stop(message)
+      }
     }
   }
 
@@ -208,6 +271,7 @@ struct Index {
     if (!base) { this.status = '请先填写要清除的主机地址'; return }
     try {
       await forget(base)
+      this.disconnect()
       this.store?.deleteSync('address')
       await this.store?.flush()
       this.address = ''
@@ -230,6 +294,8 @@ struct Index {
     this.cards = []
     if (!folder) { this.status = '请在电脑端创建文件夹'; return }
     this.folder = folder.id
+    // 只记录主机确实存在的目录。
+    this.remember(true)
     let columns = folder.columns
     let rows = folder.rows
     let parent = folder.parentId
@@ -351,7 +417,8 @@ struct Index {
   private emit(card: Card, event: string, value?: number | boolean, id?: string): void {
     // 以最新版本派发，禁用、过期或不支持的动作一律跳过。
     const host = this.host
-    if (!host || !card.tree || !this.cards.some(c => c.session === card.session)) return
+    // 不在后台执行延迟到达的手势。
+    if (!this.foreground || !host || !card.tree || !this.cards.some(c => c.session === card.session)) return
     const node = target(card.tree, event, id)
     if (!node) return
     // 校验通过即反馈，双击由本地定时器分隔两次短震。
@@ -453,7 +520,7 @@ struct Index {
               .onChange(enabled => this.setHaptics(enabled))
           }.width('100%')
           Button('断开连接').width('100%').backgroundColor($r('app.color.tab'))
-            .fontColor($r('app.color.primary_text')).onClick(() => this.stop('已断开'))
+            .fontColor($r('app.color.primary_text')).onClick(() => this.disconnect())
         }.padding(16).width(216).borderRadius(20).backgroundColor($r('app.color.surface'))
           .margin({ top: 56, right: 10 })
       }
@@ -488,7 +555,7 @@ struct Index {
           .maxLength(6).enabled(!this.busy).onChange(v => this.code = v)
         Button(this.busy ? '取消连接' : '连接电脑').width('100%').height(48)
           .backgroundColor($r('app.color.accent')).fontColor($r('app.color.on_accent')).onClick(() => {
-            if (this.busy) this.stop('')
+            if (this.busy) this.disconnect()
             else this.connect()
           })
         Button(this.privacy ? '收起隐私说明' : '隐私与本地数据').backgroundColor(Color.Transparent)

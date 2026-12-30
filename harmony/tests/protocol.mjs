@@ -19,6 +19,12 @@ assert.deepEqual(handAngles(clockAt),[70,122,120])
 assert.equal(timeLabel({properties:{format:'date'}},clockAt),'12月30日周三')
 assert.equal(timeLabel({properties:{format:'time',seconds:true}},clockAt),'14:20:20')
 assert.equal(timeLabel({properties:{format:'time',seconds:false}},clockAt),'14:20')
+// 主动断开、并发连接、前台探测和冷启动恢复。
+import { resumeAction } from '../entry/src/main/ets/pages/Protocol.ts'
+assert.equal(resumeAction(false,false,false),'skip')
+assert.equal(resumeAction(true,true,false),'skip')
+assert.equal(resumeAction(true,false,true),'check')
+assert.equal(resumeAction(true,false,false),'connect')
 const read = path => readFileSync(new URL(path, import.meta.url), 'utf8')
 const app = JSON.parse(read('../AppScope/app.json5')).app
 const module = JSON.parse(read('../entry/src/main/module.json5')).module

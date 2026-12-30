@@ -278,7 +278,8 @@ export class Host {
     await this.load()
   }
 
-  call(type: string, payload: Object): Promise<Body> {
+  // 前台恢复探测可设置短超时，其他请求保持原值。
+  call(type: string, payload: Object, timeoutMs: number = 10000): Promise<Body> {
     // 在发送前注册等待项，防止局域网快速响应先到达。
     return new Promise<Body>((resolve, reject) => {
       if (this.closed || !this.ready) { reject(new Error('已断开')); return }
@@ -287,7 +288,7 @@ export class Host {
         this.waiting.delete(id)
         reject(new Error('主机请求超时'))
       }
-      this.waiting.set(id, { timer: setTimeout(fail, 10000), resolve, reject })
+      this.waiting.set(id, { timer: setTimeout(fail, timeoutMs), resolve, reject })
       this.socket.send(request(id, type, payload)).catch(fail)
     })
   }
