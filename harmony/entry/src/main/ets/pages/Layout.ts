@@ -24,6 +24,13 @@ export function numberOf(node: UiNode, key: string, fallback: number): number {
   return typeof v === 'number' && Number.isFinite(v) ? v : fallback
 }
 
+// 允许换行且未指定行数时，由可用高度和字体自适应共同限制文本。
+export function textLines(n: UiNode): number {
+  const limit = numberOf(n, 'maxLines', 0)
+  if (limit > 0) return Math.max(1, Math.floor(limit))
+  return n.properties?.['wrap'] === true ? 100 : 1
+}
+
 export function word(node: UiNode, key: string, fallback: string = ''): string {
   const v = node.properties?.[key]
   return typeof v === 'string' ? v : fallback
@@ -51,12 +58,22 @@ export function elapsed(p: Progress, now: number): number {
   return Math.max(0, Math.min(p.durationMs ?? Number.MAX_SAFE_INTEGER, p.positionMs + delta))
 }
 
+// 十二点为零度，时针随分钟、分针随秒针连续偏移。
+export function handAngles(now: number): number[] {
+  const d = new Date(now)
+  return [d.getHours() % 12 * 30 + d.getMinutes() / 2, d.getMinutes() * 6 + d.getSeconds() / 10, d.getSeconds() * 6]
+}
+
 export function timeLabel(node: UiNode, now: number): string {
   const p = progress(node)
   const format = word(node, 'format')
   if (!p) {
     // 时钟和日期使用校准后的系统时间。
     const date = new Date(now)
+    // 默认日期显示月日和星期，避免系统默认的美式数字日期。
+    if (format === 'date' || format === 'date-long') {
+      return (date.getMonth() + 1) + '月' + date.getDate() + '日周' + '日一二三四五六'[date.getDay()]
+    }
     if (format.startsWith('date')) return date.toLocaleDateString()
     return date.toTimeString().slice(0, node.properties?.['seconds'] ? 8 : 5)
   }
@@ -76,6 +93,8 @@ function intrinsic(n: UiNode, unit: number, horizontal: boolean, depth: number):
   if (fixed >= 0) return fixed
   if (depth > 16) return 0
   if (n.type === 'ui.icon') return size
+  // 数字时钟的主行与日期紧凑排列，不额外预留多行文本空间。
+  if (n.type === 'macrodeck.dynamic-text' && !horizontal) return size * 1.08
   if (n.type.includes('text')) {
     return horizontal ? size * Math.max(1, word(n, 'text').length * 0.65) :
       Math.max(9, size * 1.3) * Math.min(4, numberOf(n, 'maxLines', 1))
@@ -132,6 +151,10 @@ function visit(n: UiNode, b: Box, u: number, out: Part[], disabled: boolean, dep
   if (word(n, 'background') || kind === 'ui.shape') {
     out.push({ node: n, box: b, unit: u, kind: 'surface', disabled: true, rotation: angle })
   }
+  // 动作按钮的图标直接挂在容器上，占满背景并位于文字与触控层下方。
+  if (kind === 'ui.button' && props?.['source']) {
+    out.push({ node: n, box: b, unit: u, kind: 'ui.image', disabled: true, rotation: angle })
+  }
   if (!blocked && Array.isArray(events) && events.some(e => e.includes('press') || e === 'tap')) {
     out.push({ node: n, box: b, unit: u, kind: 'hit', disabled: false, rotation: angle })
   }
@@ -167,6 +190,8 @@ function visit(n: UiNode, b: Box, u: number, out: Part[], disabled: boolean, dep
   }
   // 栈布局先分配固定尺寸，再分摊剩余空间，空间不足时同比压缩。
   const horizontal = word(n, 'direction') === 'horizontal'
+  // 记录实际绘制项，避免依赖主机在文字外添加的容器层数。
+  const firstChild = out.length
   const total = horizontal ? box.w : box.h
   const free = Math.max(0, total - gap * (children.length - 1))
   const sizes = children.map(c => c.properties?.['fill'] === true ? -1 : intrinsic(c, u, horizontal, 0))
@@ -183,4 +208,12 @@ function visit(n: UiNode, b: Box, u: number, out: Part[], disabled: boolean, dep
     visit(c, child, u, out, blocked, depth + 1, angle)
     offset += size + gap
   })
+  // 单个居中标签独享按钮内容区；保留嵌套容器的水平内边距。
+  if (kind === 'ui.button' && justify === 'center' && !horizontal) {
+    const content = out.slice(firstChild).filter(p => p.kind !== 'surface' && p.kind !== 'hit')
+    if (content.length === 1 && content[0].kind === 'ui.text' && textLines(content[0].node) > 1) {
+      const label = content[0]
+      label.box = { x: label.box.x, w: label.box.w, y: box.y, h: box.h }
+    }
+  }
 }

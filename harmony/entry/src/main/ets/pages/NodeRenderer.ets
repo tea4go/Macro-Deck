@@ -1,5 +1,7 @@
-import { UiNode, labelOf } from './Protocol'
-import { Part, arc, layout, word, lengthOf, numberOf, progress, timeLabel, elapsed } from './Layout'
+// 仅接收已解码的图片，不在界面层保存令牌。
+import { image } from '@kit.ImageKit'
+import { UiNode, labelOf, imagePath } from './Protocol'
+import { Part, arc, layout, word, lengthOf, numberOf, progress, timeLabel, elapsed, handAngles, textLines } from './Layout'
 import { SliderWidget } from './SliderWidget'
 
 // 保留相同 ID 的原生节点，更新属性时不销毁滑块或正在识别的手势。
@@ -12,10 +14,9 @@ class Layer {
 interface Source { resourceId?: string; contentHash?: string }
 
 // 资源限定在配对主机，避免加载节点指定的任意网址。
-function resource(base: string, node: UiNode): string {
+function resource(node: UiNode): string {
   const source = node.properties?.['source'] as Source | undefined
-  return source?.resourceId ? base + '/api/ui/resources/' + encodeURIComponent(source.resourceId) +
-    '?v=' + encodeURIComponent(source.contentHash ?? '') : ''
+  return imagePath(source?.resourceId ?? '', source?.contentHash ?? '')
 }
 
 // 保留主机显式颜色，未指定颜色时按系统主题选取语义色。
@@ -52,7 +53,10 @@ function chart(p: Part): number[][] {
 @Component
 struct PaintNode {
   @ObjectLink @Watch('changed') layer: Layer
-  base: string = ''
+  // 布局更新复用相同资源，避免重复请求。
+  loadImage?: (path: string) => Promise<image.PixelMap>
+  @State private bitmap?: image.PixelMap = undefined
+  private currentPath: string = ''
   dictionary: Record<string, string> = {}
   clockOffset: number = 0
   lock: (active: boolean) => void = () => {}
@@ -65,17 +69,37 @@ struct PaintNode {
   aboutToAppear(): void { this.changed() }
 
   private changed(): void {
+    // 资源版本发生改变时才重新下载，并丢弃旧节点的异步结果。
+    const path = this.layer.part.kind === 'ui.image' ? resource(this.layer.part.node) : ''
+    if (path !== this.currentPath) {
+      this.currentPath = path
+      this.bitmap = undefined
+      if (path && this.loadImage) {
+        this.loadImage(path).then((map: image.PixelMap) => {
+          if (this.currentPath === path) this.bitmap = map
+          else map.release()
+        }).catch((e: Error) => {
+          // 加载失败时保留按钮文字，下次布局更新可重试。
+          if (this.currentPath === path) this.currentPath = ''
+        })
+      }
+    }
     // 只有运行中的计时节点需要本地刷新，静态卡片不启动定时器。
     clearInterval(this.timer)
     this.now = Date.now() + this.clockOffset
     const p = this.layer.part
     const ref = progress(p.node)
-    if (p.kind === 'macrodeck.dynamic-text' || (ref && ref.rate !== 0)) {
+    // 表盘和数字时钟共用主机时间校准，秒级刷新即可。
+    if (p.kind === 'macrodeck.dynamic-text' || p.kind === 'macrodeck.clock-dial') {
+      this.timer = setInterval(() => { this.now = Date.now() + this.clockOffset }, 1000)
+    } else if (ref && ref.rate !== 0) {
       this.timer = setInterval(() => { this.now = Date.now() + this.clockOffset }, 150)
     }
   }
 
   aboutToDisappear(): void {
+    // 阻止离开文件夹后回写图片。
+    this.currentPath = ''
     // 节点销毁后不派发延迟单击。
     clearInterval(this.timer)
     clearTimeout(this.single)
@@ -122,6 +146,7 @@ struct PaintNode {
       ))
   }
 
+
   @Builder
   textNode() {
     // 标题、说明和计时文字各自使用主机下发的字体比例与字重。
@@ -134,7 +159,45 @@ struct PaintNode {
         word(this.layer.part.node, 'weight') === 'semibold' ? FontWeight.Medium : FontWeight.Normal)
       .textAlign(word(this.layer.part.node, 'align') === 'center' ? TextAlign.Center :
         word(this.layer.part.node, 'align') === 'end' ? TextAlign.End : TextAlign.Start)
-      .maxLines(numberOf(this.layer.part.node, 'maxLines', 1)).textOverflow({ overflow: TextOverflow.Ellipsis })
+      // 先按主机允许的行数排版，空间不足时再缩放并省略。
+      .maxLines(textLines(this.layer.part.node)).textOverflow({ overflow: TextOverflow.Ellipsis })
+  }
+
+  // 刻度和指针共用中心旋转，尺寸按表盘短边计算。
+  @Builder
+  clockLine(d: number, angle: number, from: number, to: number, width: number, tint: ResourceColor) {
+    Line().width(d).height(d).startPoint([d / 2, d * (0.5 - from)]).endPoint([d / 2, d * (0.5 - to)])
+      // 指针使用负索引标识，在属性绑定中直接读取响应式时间，避免 Builder 值参数冻结。
+      .stroke(tint).strokeWidth(d * width).strokeLineCap(LineCapStyle.Round)
+      .rotate({ angle: angle < 0 ? handAngles(this.now)[-angle - 1] : angle })
+  }
+
+  // 四个整点刻度加粗，秒针按节点开关显示。
+  @Builder
+  clockFace(d: number) {
+    Stack() {
+      Circle().width(d * 0.96).height(d * 0.96).fill('#0B808080')
+      ForEach([0,1,2,3,4,5,6,7,8,9,10,11], (i: number) => {
+        this.clockLine(d, i * 30, i % 3 === 0 ? 0.37 : 0.405, 0.44, i % 3 === 0 ? 0.025 : 0.015,
+          i % 3 === 0 ? $r('app.color.secondary_text') : '#999999')
+      })
+      this.clockLine(d, -1, -0.05, 0.21, 0.04, ink(this.layer.part.node))
+      this.clockLine(d, -2, -0.05, 0.33, 0.025, ink(this.layer.part.node))
+      if (this.layer.part.node.properties?.['seconds'] === true) {
+        this.clockLine(d, -3, -0.08, 0.37, 0.0125, $r('app.color.accent'))
+      }
+      Circle().width(d * 0.052).height(d * 0.052).fill($r('app.color.accent'))
+    }.width(d).height(d)
+  }
+
+  // 秒数与时分基线对齐，窄卡片为八个字符共同预留宽度。
+  @Builder
+  digitalClock(size: number) {
+    // 每个文本片段独立订阅时间变化。
+    Text() {
+      Span(timeLabel(this.layer.part.node, this.now).slice(0, 5))
+      Span(timeLabel(this.layer.part.node, this.now).slice(5)).fontSize(size * 0.55).fontColor('#999999')
+    }.fontSize(size).fontWeight(FontWeight.Bold).fontColor(ink(this.layer.part.node)).maxLines(1)
   }
 
   @Builder
@@ -145,6 +208,11 @@ struct PaintNode {
     } else if (this.layer.part.kind === 'surface') {
       Stack() {}.width('100%').height('100%').backgroundColor(color(this.layer.part.node, 'background', color(this.layer.part.node, 'color', Color.Transparent)))
         .borderRadius(word(this.layer.part.node, 'shape') === 'circle' ? this.layer.part.unit / 2 : lengthOf(this.layer.part.node, 'cornerRadius', this.layer.part.unit, 0))
+    } else if (this.layer.part.kind === 'macrodeck.clock-dial') {
+      this.clockFace(Math.min(this.layer.part.box.w, this.layer.part.box.h))
+    } else if (this.layer.part.kind === 'macrodeck.dynamic-text' && word(this.layer.part.node, 'format').startsWith('time')) {
+      this.digitalClock(Math.min(this.layer.part.unit * 0.24,
+        this.layer.part.box.w / (this.layer.part.node.properties?.['seconds'] ? 3.52 : 2.85)))
     } else if (this.layer.part.kind === 'ui.slider') {
       SliderWidget({ level: numberOf(this.layer.part.node, 'level', 0), accent: color(this.layer.part.node, 'levelColor', $r('app.color.accent')),
         vertical: word(this.layer.part.node, 'direction') === 'vertical', step: Math.max(0.001, numberOf(this.layer.part.node, 'step', 0.01)),
@@ -158,7 +226,7 @@ struct PaintNode {
       // 底轨与进度共享同一组角度和圆角端点。
       Stack() {
         Polyline().width('100%').height('100%').points(arc(this.layer.part, 1)).fill(Color.Transparent)
-          .stroke(color(this.layer.part.node, 'trackColor', $r('app.color.tab'))).strokeLineCap(LineCapStyle.Round)
+          .stroke(color(this.layer.part.node, 'trackColor', '#16808080')).strokeLineCap(LineCapStyle.Round)
           .strokeWidth(lengthOf(this.layer.part.node, 'thickness', this.layer.part.unit, this.layer.part.unit * 0.07))
         if (this.fraction(this.layer.part) > 0) {
           Polyline().width('100%').height('100%').points(arc(this.layer.part, this.fraction(this.layer.part))).fill(Color.Transparent)
@@ -173,7 +241,8 @@ struct PaintNode {
       Progress({ value: this.fraction(this.layer.part), total: 1, type: ProgressType.Linear })
         .width('100%').color(color(this.layer.part.node, 'levelColor', $r('app.color.accent')))
     } else if (this.layer.part.kind === 'ui.image') {
-      Image(resource(this.base, this.layer.part.node)).width('100%').height('100%')
+      // 使用已认证下载的像素数据。
+      Image(this.bitmap).width('100%').height('100%')
         .objectFit(word(this.layer.part.node, 'fit') === 'cover' ? ImageFit.Cover : ImageFit.Contain)
     } else if (this.layer.part.kind === 'ui.icon') {
       // 使用简单几何轮廓，避免系统字体将播放符号替换成彩色表情。
@@ -214,7 +283,8 @@ struct PaintNode {
 @Component
 export struct NodeRenderer {
   @Prop @Watch('reflow') tree: UiNode
-  base: string = ''
+  // 将宿主的图片加载能力传递到绘制层。
+  loadImage?: (path: string) => Promise<image.PixelMap>
   dictionary: Record<string, string> = {}
   clockOffset: number = 0
   send: (node: string, name: string, value?: number | boolean) => void = () => {}
@@ -242,7 +312,7 @@ export struct NodeRenderer {
   build() {
     Stack({ alignContent: Alignment.TopStart }) {
       ForEach(this.layers, (layer: Layer, i: number) => {
-        PaintNode({ layer: this.layers[i], base: this.base, dictionary: this.dictionary, clockOffset: this.clockOffset,
+        PaintNode({ layer: this.layers[i], loadImage: this.loadImage, dictionary: this.dictionary, clockOffset: this.clockOffset,
           send: this.send, lock: this.lock })
       }, (layer: Layer) => this.partKey(layer.part))
     }.width('100%').height('100%').onAreaChange((_, area) => {

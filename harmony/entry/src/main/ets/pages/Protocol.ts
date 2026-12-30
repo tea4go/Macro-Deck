@@ -9,6 +9,13 @@ export function endpoint(input: string, secure: boolean): string {
   return scheme + parts[0].toLowerCase() + ':' + port
 }
 
+// 只生成配对主机下的资源路径，节点不能指定下载域名。
+export function imagePath(id: string, hash: string): string {
+  if (!id || id === '.' || id === '..') return ''
+  const version = hash ? '?v=' + encodeURIComponent(hash) : ''
+  return '/api/ui/resources/' + encodeURIComponent(id) + version
+}
+
 // 票据仅用于一次握手，不写入日志或持久化配置。
 export function socketUrl(base: string, ticket: string): string {
   return base.replace(/^http/, 'ws') + '/ws/ui?ticket=' + encodeURIComponent(ticket)

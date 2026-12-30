@@ -1,3 +1,4 @@
+import { image } from '@kit.ImageKit'
 import { http, webSocket } from '@kit.NetworkKit'
 import { asset } from '@kit.AssetStoreKit'
 import { util } from '@kit.ArkTS'
@@ -120,6 +121,28 @@ export class Host {
 
   constructor(base: string) {
     this.base = base
+  }
+
+  // 受保护的图标必须使用当前会话，禁止跟随重定向携带凭据。
+  async loadImage(path: string): Promise<image.PixelMap> {
+    if (this.closed || !this.token || !path.startsWith('/api/ui/resources/')) throw new Error('图标请求无效')
+    const client = http.createHttp()
+    try {
+      const result = await client.request(this.base + path, {
+        header: { 'Authorization': 'Bearer ' + this.token }, usingCache: false, maxRedirects: 0,
+        connectTimeout: 6000, readTimeout: 10000, expectDataType: http.HttpDataType.ARRAY_BUFFER
+      })
+      if (this.closed || result.responseCode !== 200) throw new Error('图标请求失败 ' + result.responseCode)
+      // 解码完成后立即释放原始图片和网络请求。
+      const source = image.createImageSource(result.result as ArrayBuffer)
+      try {
+        return await source.createPixelMap()
+      } finally {
+        await source.release()
+      }
+    } finally {
+      client.destroy()
+    }
   }
 
   private async api(path: string, body?: string, auth: boolean = false): Promise<string> {

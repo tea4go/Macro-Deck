@@ -1,3 +1,8 @@
+// 图标标识和版本均不可改变请求目标。
+import { imagePath } from '../entry/src/main/ets/pages/Protocol.ts'
+assert.equal(imagePath('a/b?x', 'v&1'), '/api/ui/resources/a%2Fb%3Fx?v=v%261')
+assert.equal(imagePath('..', ''), '')
+assert.equal(imagePath('mic', ''), '/api/ui/resources/mic')
 import assert from 'node:assert/strict'
 // 直接验证生产布局器，覆盖真实计时节点的缺省值。
 import { layout, cellSize, arc, timeLabel } from '../entry/src/main/ets/pages/Layout.ts'
@@ -7,6 +12,13 @@ import { readFileSync } from 'node:fs'
 // 以纯函数校验原生消息，不依赖可用的电脑端或真实凭据。
 import { endpoint, socketUrl, request, target, interaction, patchTree, control, labelOf } from '../entry/src/main/ets/pages/Protocol.ts'
 
+// 固定本地时间验证跨午时角度、中文日期及秒数开关。
+import { handAngles } from '../entry/src/main/ets/pages/Layout.ts'
+const clockAt = new Date(2026,11,30,14,20,20).getTime()
+assert.deepEqual(handAngles(clockAt),[70,122,120])
+assert.equal(timeLabel({properties:{format:'date'}},clockAt),'12月30日周三')
+assert.equal(timeLabel({properties:{format:'time',seconds:true}},clockAt),'14:20:20')
+assert.equal(timeLabel({properties:{format:'time',seconds:false}},clockAt),'14:20')
 const read = path => readFileSync(new URL(path, import.meta.url), 'utf8')
 const app = JSON.parse(read('../AppScope/app.json5')).app
 const module = JSON.parse(read('../entry/src/main/module.json5')).module
@@ -127,6 +139,26 @@ assert.equal(timeLabel(timer,now),'0:01')
 assert.equal(timeLabel(timer,now+3000),'0:00')
 // 装饰在下，命中区域在上，圆环从十二点开始并保持比例。
 const ring = {id:'g',type:'ui.gauge',properties:{startAngle:0,endAngle:360,thickness:{basis:0.1}}}
+// 回归真机按钮的容器图片，确保文本和手势不被遮挡。
+// 覆盖长中文、显式换行和主机指定单行的按钮。
+import { textLines } from '../entry/src/main/ets/pages/Layout.ts'
+for (const text of ['非常长的按钮文字用于测试缩放与截断','第一行\n第二行']) {
+  const caption = {id:'label',type:'ui.text',properties:{wrap:true,text,size:{basis:0.14}}}
+  const button = {id:'button',type:'ui.button',properties:{justify:'center',padding:{basis:0.1}},children:[caption]}
+  assert.equal(layout(button,100,100)[0].box.h,80)
+  assert.ok(textLines(caption)>=4)
+  // 真实主机可能在文字外加一层容器。
+  assert.equal(layout({...button,children:[{id:'layer',type:'ui.layer',children:[caption]}]},100,100)[0].box.h,80)
+  caption.properties.maxLines=1
+  assert.equal(textLines(caption),1)
+  assert.ok(layout(button,100,100)[0].box.h<20)
+}
+const artwork = layout({id:'mic',type:'ui.button',properties:{background:'#17569B',events:['press'],source:{resourceId:'mic'}},
+  children:[{id:'caption',type:'ui.text',properties:{text:'mic'}}]},79,79)
+// 最终布局会将触控层统一置顶。
+assert.deepEqual(artwork.map(p=>p.kind),['surface','ui.image','ui.text','hit'])
+assert.equal(artwork[1].box.w,79)
+assert.equal(artwork[1].disabled,true)
 const rendered = layout({id:'r',type:'ui.layer',properties:{events:['press']},children:[ring,timer]},100,100)
 assert.deepEqual(rendered.map(p=>p.kind),['ui.gauge','macrodeck.progress-text','hit'])
 const points = arc(rendered[0],0.25)

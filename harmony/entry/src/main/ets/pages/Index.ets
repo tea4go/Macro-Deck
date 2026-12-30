@@ -1,6 +1,8 @@
 import { preferences } from '@kit.ArkData'
 import { util } from '@kit.ArkTS'
 import { common } from '@kit.AbilityKit'
+// 卡片仅接收图片加载回调。
+import { image } from '@kit.ImageKit'
 import { Host, Body, forget } from './Host'
 // 在原生层解析资源引用和控件类型。
 import { endpoint, Folder, Widget, UiNode, patchTree, interaction, target } from './Protocol'
@@ -38,7 +40,8 @@ struct DeckTile {
   emit: (item: Card, event: string, value?: number | boolean, id?: string) => void = () => {}
   lock: (active: boolean) => void = () => {}
 
-  base: string = ''
+  // 通过当前会话获取图标。
+  loadImage?: (path: string) => Promise<image.PixelMap>
   dictionary: Record<string, string> = {}
   clockOffset: number = 0
   @Prop side: number
@@ -47,7 +50,7 @@ struct DeckTile {
     // 卡片负责外观与占位，协议节点决定内部布局和交互。
     Stack() {
       if (this.card.tree) {
-        NodeRenderer({ tree: this.card.tree, base: this.base, dictionary: this.dictionary, clockOffset: this.clockOffset,
+        NodeRenderer({ tree: this.card.tree, loadImage: this.loadImage, dictionary: this.dictionary, clockOffset: this.clockOffset,
           lock: this.lock, send: (node: string, name: string, value?: number | boolean) => {
             this.emit(this.card, name, value, node)
           } })
@@ -85,7 +88,6 @@ struct Index {
   private store?: preferences.Preferences
   private clientId: string = ''
   private host?: Host
-  private base: string = ''
   private retry: number = -1
   private reload: number = -1
   private attempts: number = 0
@@ -158,7 +160,6 @@ struct Index {
     if (!retry) this.attempts = 0
     this.stop('正在验证主机授权…')
     this.busy = true
-    this.base = base
     const host = new Host(base)
     this.host = host
     const code = this.code
@@ -340,7 +341,9 @@ struct Index {
       }, (i: number) => String(i))
       ForEach(this.cards, (card: Card, index: number) => {
         Stack() {
-          DeckTile({ card: this.cards[index], side: this.side(), base: this.base,
+          // 断开后取消加载，不向其他主机发送请求。
+          DeckTile({ card: this.cards[index], side: this.side(),
+            loadImage: (path: string) => this.host?.loadImage(path) ?? Promise.reject(new Error('已断开')),
             dictionary: this.host?.dictionary ?? {}, clockOffset: this.host?.offsetMs ?? 0,
             emit: (item: Card, event: string, value?: number | boolean, id?: string) => {
               this.emit(item, event, value, id)
