@@ -64,6 +64,8 @@ export struct SliderWidget {
     Slider({ min: 0, max: 1, step: this.step, value: this.local, direction: this.vertical ? Axis.Vertical : Axis.Horizontal })
       .width('100%').height('100%').selectedColor(this.accent).trackThickness(this.trackSize)
       .blockSize({ width: this.trackSize * 2, height: this.trackSize * 2 }).blockColor($r('app.color.primary_text'))
+      // 官方协议垂直滑块底部为 0、顶部为 1；ArkUI 原生 Vertical 方向相反，旋转 180 度对齐。
+      .rotate({ angle: this.vertical ? 180 : 0 })
       .onTouch(e => {
         // 部分设备在 End 前送达 Up，延迟检查以兼容未形成拖动的轻触。
         if (e.type === TouchType.Down) this.begin()

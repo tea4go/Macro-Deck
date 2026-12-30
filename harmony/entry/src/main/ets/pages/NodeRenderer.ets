@@ -89,13 +89,25 @@ function defaultExtent(node: UiNode, unit: number): number {
 }
 
 // 图表统一以卡片内的局部坐标绘制，忽略非法采样。
+// plotTop 是顶部预留比例，与官方 chartPaths 一致：数据只映射到底部 (1 - plotTop) 区域。
 function chartPoints(node: UiNode, w: number, h: number): number[][] {
   const data = node.properties?.['points'] as number[] | undefined
   if (!Array.isArray(data)) return []
-  const values = data.filter(v => Number.isFinite(v)).slice(-512)
-  const top = Math.max(0.001, numberOf(node, 'plotTop', 1))
-  return values.map((v, i) => [i * w / Math.max(1, values.length - 1),
-    (1 - Math.min(1, Math.max(0, v / top))) * h])
+  // 采样值按协议夹紧到 0..1，单点数据画成横贯宽度的水平线。
+  const values = data.filter(v => typeof v === 'number' && Number.isFinite(v))
+    .map(v => Math.min(1, Math.max(0, v)))
+  if (values.length === 0) return []
+  const top = Math.min(1, Math.max(0, numberOf(node, 'plotTop', 0))) * h
+  const y = (value: number): number => h - value * (h - top)
+  if (values.length === 1) return [[0, y(values[0])], [w, y(values[0])]]
+  return values.map((v, i) => [i / (values.length - 1) * w, y(v)])
+}
+
+// 面积路径沿折线向下闭合到底边，对应官方 widget-chart-area 的浅色填充。
+function chartArea(node: UiNode, w: number, h: number): number[][] {
+  const line = chartPoints(node, w, h)
+  if (line.length === 0) return []
+  return [[0, h], ...line, [w, h]]
 }
 
 // 自绘弧线避免系统仪表盘自动附加最小值、最大值和指针，尺寸由实测盒子提供。
@@ -164,6 +176,12 @@ struct UiNodeView {
   @State private bh: number = 0
   private timer: number = -1
   private single: number = -1
+  // 触摸判定字段：长按定时器、按下坐标与移动标记。
+  private hold: number = -1
+  private touchX: number = 0
+  private touchY: number = 0
+  private moved: boolean = false
+  private longFired: boolean = false
 
   aboutToAppear(): void { this.changed() }
 
@@ -184,6 +202,7 @@ struct UiNodeView {
     // 节点销毁后不派发延迟单击或后台刷新。
     clearInterval(this.timer)
     clearTimeout(this.single)
+    clearTimeout(this.hold)
   }
 
   private interactive(): boolean {
@@ -206,6 +225,43 @@ struct UiNodeView {
     } else {
       this.single = setTimeout(() => { this.single = -1; this.send(n.id, name) }, 260)
     }
+  }
+
+  // 滚动容器内的系统点击与手势未能触发，改为基于触摸事件自行判定按下、长按和单击。
+  private touchDown(x: number, y: number): void {
+    this.down = true
+    this.moved = false
+    this.longFired = false
+    this.touchX = x
+    this.touchY = y
+    this.send(this.model.node.id, 'press-start')
+    clearTimeout(this.hold)
+    this.hold = setTimeout(() => {
+      this.hold = -1
+      if (!this.down || this.moved) return
+      this.longFired = true
+      const events = this.model.node.properties?.['events'] as string[]
+      if (events.includes('long-press')) this.send(this.model.node.id, 'long-press')
+    }, 500)
+  }
+
+  private touchMove(x: number, y: number): void {
+    // 手指移动超过阈值视为拖动或滚动，不再触发点击和长按。
+    if (!this.down || this.moved) return
+    if (Math.abs(x - this.touchX) > 10 || Math.abs(y - this.touchY) > 10) {
+      this.moved = true
+      clearTimeout(this.hold)
+      this.hold = -1
+    }
+  }
+
+  private touchUp(cancel: boolean): void {
+    clearTimeout(this.hold)
+    this.hold = -1
+    if (!this.down) return
+    this.down = false
+    this.send(this.model.node.id, 'press-end')
+    if (!cancel && !this.moved && !this.longFired) this.activate()
   }
 
   private widthRule(): Length {
@@ -331,31 +387,6 @@ struct UiNodeView {
     ForEach(this.model.children, (child: UiView) => {
       renderUiNode(child, this.loadImage, this.dictionary, this.clockOffset, this.send, this.lock)
     }, (child: UiView) => child.id + ':' + child.kind)
-  }
-
-  // 手势层放在内容下方，避免遮挡子节点自己的命中区域；视觉反馈单独置顶。
-  @Builder
-  hitTarget() {
-    Stack() {}
-      .width('100%').height('100%').backgroundColor(Color.Transparent).focusable(true)
-      .onTouch(e => {
-        if (e.type === TouchType.Down) {
-          this.down = true
-          this.send(this.model.node.id, 'press-start')
-        } else if (e.type === TouchType.Up || e.type === TouchType.Cancel) {
-          this.down = false
-          this.send(this.model.node.id, 'press-end')
-        }
-      })
-      .onKeyEvent(e => {
-        if (e.type !== KeyType.Up || (e.keyCode !== 2054 && e.keyCode !== 2050)) return false
-        this.activate()
-        return true
-      })
-      .gesture(GestureGroup(GestureMode.Exclusive,
-        LongPressGesture({ duration: 500 }).onAction(() => this.send(this.model.node.id, 'long-press')),
-        TapGesture().onAction(() => this.activate())
-      ))
   }
 
   @Builder
@@ -497,8 +528,19 @@ struct UiNodeView {
   @Builder
   chartContent() {
     if (this.bw > 0 && this.bh > 0) {
-      Polyline().width(this.bw).height(this.bh).points(chartPoints(this.model.node, this.bw, this.bh))
-        .fill(Color.Transparent).stroke(color(this.model.node, 'color', $r('app.color.accent'))).strokeWidth(2)
+      // 先画折线下方的面积填充（16% 不透明度），再叠加 90% 不透明度的折线，与官方样式一致。
+      Stack() {
+        Polygon().width(this.bw).height(this.bh)
+          .points(chartArea(this.model.node, this.bw, this.bh))
+          .fill(color(this.model.node, 'color', $r('app.color.accent')))
+          .fillOpacity(0.16)
+        Polyline().width(this.bw).height(this.bh).points(chartPoints(this.model.node, this.bw, this.bh))
+          .fill(Color.Transparent)
+          .stroke(color(this.model.node, 'color', $r('app.color.accent')))
+          .strokeWidth(Math.max(1, lengthOf(this.model.node, 'thickness', this.model.unit, 2)))
+          .strokeLineCap(LineCapStyle.Round)
+          .opacity(0.9)
+      }.width(this.bw).height(this.bh)
     }
   }
 
@@ -656,7 +698,6 @@ struct UiNodeView {
 
   build() {
     Stack() {
-      if (this.interactive()) { this.hitTarget() }
       this.content()
       if (this.interactive() && this.down) { this.pressTint() }
     }
@@ -667,7 +708,28 @@ struct UiNodeView {
     .borderRadius(this.cornerRadius())
     .rotate({ angle: numberOf(this.model.node, 'rotation', 0) })
     .opacity(numberOf(this.model.node, 'opacity', 1))
-    .hitTestBehavior(HitTestMode.None)
+    .focusable(this.interactive())
+    // 交互直接挂在根容器：内容（文字、行、列）会挡住下层兄弟，透明命中层放在下面收不到点击。
+    .hitTestBehavior(HitTestMode.Default)
+    .onKeyEvent(e => {
+      if (!this.interactive() || e.type !== KeyType.Up || (e.keyCode !== 2054 && e.keyCode !== 2050)) return false
+      this.activate()
+      return true
+    })
+    .onTouch(e => {
+      if (!this.interactive()) return
+      if (e.type === TouchType.Down) {
+        const t = e.touches[0]
+        this.touchDown(t ? t.windowX : 0, t ? t.windowY : 0)
+      } else if (e.type === TouchType.Move) {
+        const t = e.touches[0]
+        if (t) this.touchMove(t.windowX, t.windowY)
+      } else if (e.type === TouchType.Up) {
+        this.touchUp(false)
+      } else if (e.type === TouchType.Cancel) {
+        this.touchUp(true)
+      }
+    })
     .onAreaChange((_, area) => {
       // 仅在依赖实测盒子的节点同步尺寸，避免布局回调触发无效重绘。
       if (!this.needsMeasure()) return
