@@ -3,7 +3,7 @@ import { http, webSocket } from '@kit.NetworkKit'
 import { asset } from '@kit.AssetStoreKit'
 import { util } from '@kit.ArkTS'
 // 连接和手动切换共用配置选择规则。
-import { Folder, Profile, UiNode, Patch, request, socketUrl, selectProfile } from './Protocol'
+import { Folder, Profile, UiNode, Patch, request, socketUrl, selectProfile, Widget } from './Protocol'
 
 // 认证响应与面板数据分离，禁止将凭据传给界面。
 interface Auth {
@@ -37,6 +37,15 @@ interface Folders { folders: Folder[] }
 
 // 消息和响应共用信封，使用 correlationId 定位等待中的请求。
 export interface Body {
+  // 详情弹窗由主机提供标题和独立的界面会话。
+  modalId?: string
+  title?: Object
+  folder?: Folder
+  widgetIds?: string[]
+  // 单项和批量更新通知用于定位需要重新订阅的卡片。
+  widgetId?: string
+  widget?: Widget
+  widgets?: Widget[]
   accepted?: boolean
   sessionId?: string
   tree?: UiNode
@@ -127,9 +136,25 @@ export class Host {
     this.base = base
   }
 
+  // 仅在当前主机连接内保留有版本号的压缩图片，避免回到缓存页面时重新下载。
+  private pictures: Map<string, ArrayBuffer> = new Map()
+  private pictureOrder: string[] = []
+
+  // 每个视图独立解码，释放旧视图时不影响其他组件的像素对象。
+  private async decodePicture(bytes: ArrayBuffer): Promise<image.PixelMap> {
+    const source = image.createImageSource(bytes)
+    try {
+      return await source.createPixelMap()
+    } finally {
+      await source.release()
+    }
+  }
+
   // 受保护的图标必须使用当前会话，禁止跟随重定向携带凭据。
   async loadImage(path: string): Promise<image.PixelMap> {
     if (this.closed || !this.token || !path.startsWith('/api/ui/resources/')) throw new Error('图标请求无效')
+    const cached = this.pictures.get(path)
+    if (cached) return this.decodePicture(cached)
     const client = http.createHttp()
     try {
       const result = await client.request(this.base + path, {
@@ -137,13 +162,15 @@ export class Host {
         connectTimeout: 6000, readTimeout: 10000, expectDataType: http.HttpDataType.ARRAY_BUFFER
       })
       if (this.closed || result.responseCode !== 200) throw new Error('图标请求失败 ' + result.responseCode)
-      // 解码完成后立即释放原始图片和网络请求。
-      const source = image.createImageSource(result.result as ArrayBuffer)
-      try {
-        return await source.createPixelMap()
-      } finally {
-        await source.release()
+      // 缓存最多 48 张小图，压缩数据总量上限 12 MiB。
+      const bytes = result.result as ArrayBuffer
+      const bitmap = await this.decodePicture(bytes)
+      if (!this.closed && path.includes('?v=') && bytes.byteLength <= 262144 && !this.pictures.has(path)) {
+        this.pictures.set(path, bytes)
+        this.pictureOrder.push(path)
+        if (this.pictureOrder.length > 48) this.pictures.delete(this.pictureOrder.shift()!)
       }
+      return bitmap
     } finally {
       client.destroy()
     }
@@ -305,6 +332,9 @@ export class Host {
   close(): void {
     // 所有组件会话随连接一起释放，取消心跳和凭据续期。
     this.closed = true
+    // 断开时立即清空受保护资源。
+    this.pictures.clear()
+    this.pictureOrder = []
     clearTimeout(this.refreshTimer)
     clearTimeout(this.watchdog)
     this.waiting.forEach(item => {

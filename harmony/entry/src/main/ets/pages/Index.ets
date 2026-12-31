@@ -9,15 +9,19 @@ import { Host, Body, forget } from './Host'
 import { vibrator } from '@kit.SensorServiceKit'
 import { endpoint, Folder, Widget, UiNode, patchTree, interaction, target, touchDuration, resumeAction } from './Protocol'
 // 菜单使用与协议测试相同的目录排序和展开规则。
-import { FolderRow, folderRows, revealFolder, Profile } from './Protocol'
+import { FolderRow, folderRows, revealFolder, Profile, panelColor, layoutKey, labelOf, flatten, PageCache, mergeWidgets } from './Protocol'
 
 // 拖动状态独立于主机快照。
-import { NodeRenderer } from './NodeRenderer'
+// 天气详情沿用卡片的图标下载和缓存路径。
+import { NodeRenderer, BitmapImage, resource } from './NodeRenderer'
 import { cellSize } from './Layout'
 
 // 显示模型与组件会话绑定，切换目录后旧会话不能再触发动作。
 @Observed
 class Card {
+  // 每张卡片独立作废过期请求，局部更新时保留上一帧。
+  version: number = 0
+  dirty: boolean = true
   widget: Widget
   session: string = ''
   revision: number = -1
@@ -35,11 +39,15 @@ class Card {
 interface Report { folderId: string; clientId: string; navigationToken?: string; isResync: boolean }
 interface OpenWidget { widgetId: string }
 interface Attach { sessionId: string }
+// 弹窗关闭只取消展示，不代替用户提交任何操作。
+interface ModalRequest { modalId: string; cancelled?: boolean }
 
 
 // 只观察当前卡片，标签和版本变化时保留已有手势实例。
 @Component
 struct DeckTile {
+  // 无自定义动作的天气卡片由本地打开详情。
+  weather: (item: Card) => void = () => {}
   @ObjectLink card: Card
   emit: (item: Card, event: string, value?: number | boolean, id?: string) => void = () => {}
   lock: (active: boolean) => void = () => {}
@@ -58,6 +66,11 @@ struct DeckTile {
           lock: this.lock, send: (node: string, name: string, value?: number | boolean) => {
             this.emit(this.card, name, value, node)
           } })
+        // 卡片声明点击或长按时不遮挡主机自定义交互。
+        if (this.card.widget.type === 'Weather' && !flatten(this.card.tree).some(n => Array.isArray(n.properties?.['events']) && (n.properties?.['events'] as string[]).length > 0)) {
+          Stack() {}.width('100%').height('100%').accessibilityText('查看天气详情')
+            .onClick(() => this.weather(this.card))
+        }
       } else {
         Text(this.card.label).fontSize(11).fontColor($r('app.color.secondary_text'))
       }
@@ -85,6 +98,25 @@ struct Index {
   // 多指操作时最后一个滑块松开才能恢复滚动。
   @State private locks: number = 0
   @State cards: Card[] = []
+  // 新页收集首帧期间保留旧页，界面和会话集合分开提交。
+  @State private visibleCards: Card[] = []
+  private snapshots: PageCache = new PageCache()
+  private visibleFolder: string = ''
+  private pendingPage: number = -1
+  // 合并同一帧附近的局部编辑，不与配置切换共用定时器。
+  private localUpdate: number = -1
+  private pendingFolder?: Folder
+  private boardVersion: number = 0
+  @State private weatherTree?: UiNode = undefined
+  // 面板背景独立更新，不参与卡片视图键。
+  @State private panelBackground: string = ''
+  // 弹窗与面板独立接收快照和增量补丁。
+  @State private modalId: string = ''
+  @State private modalTitle: string = ''
+  @State private modalTree?: UiNode = undefined
+  @State private modalStatus: string = ''
+  private modalSession: string = ''
+  private modalRevision: number = -1
   @State folders: Folder[] = []
   // 配置和目录一起更新，避免标题停留在上一个配置。
   @State private profiles: Profile[] = []
@@ -132,6 +164,9 @@ struct Index {
   }
 
   onBackPress(): boolean {
+    // 系统返回先关闭最上层详情，避免意外断开连接。
+    if (this.modalId) { this.closeModal(); return true }
+    if (this.weatherTree) { this.weatherTree = undefined; return true }
     // 返回键退出连接，避免在后台执行宏。
     // 先关闭菜单，避免误断开。
     if (this.optionsOpen) { this.optionsOpen = false; return true }
@@ -190,12 +225,17 @@ struct Index {
   aboutToDisappear(): void { this.stop('') }
 
   private stop(reason: string): void {
+    // 断开时清除旧主机的弹窗。
+    this.closeModal()
+    clearTimeout(this.localUpdate)
+    this.localUpdate = -1
     // 不在离开面板后补发双击的第二次震动。
     clearTimeout(this.secondPulse)
     // 先作废在途请求，再释放网络资源。
     this.generation++
     clearTimeout(this.retry)
     clearTimeout(this.reload)
+    this.reload = -1
     const old = this.host
     this.host = undefined
     old?.close()
@@ -206,6 +246,13 @@ struct Index {
     // 旧目录的手势不应锁住新面板。
     this.locks = 0
     this.cards = []
+    // 断开后不得复用其他主机的快照。
+    clearTimeout(this.pendingPage)
+    this.pendingFolder = undefined
+    this.visibleCards = []
+    this.visibleFolder = ''
+    this.snapshots = new PageCache()
+    this.weatherTree = undefined
     this.folders = []
     // 断开后清理旧主机的菜单和待刷新标记。
     this.profiles = []
@@ -297,25 +344,17 @@ struct Index {
     } catch { this.status = '清除授权失败' }
   }
 
-  private showFolder(id: string, token?: string): void {
-    // 默认目录和父级尺寸按主机配置解析。
-    const host = this.host
-    if (!host) return
-    const folder = this.folders.find(f => f.id === id) ?? this.folders.find(f => f.isDefault) ?? this.folders[0]
-    const generation = ++this.generation
-    for (const card of this.cards) {
-      if (card.session) host.call('CloseUiSession', [card.session]).catch(() => {})
-    }
-    // 旧目录的手势不应锁住新面板。
-    this.locks = 0
-    this.cards = []
-    // 空配置不能继续使用上一个目录的标识。
-    if (!folder) { this.folder = ''; this.status = '请在电脑端创建文件夹'; return }
-    // 主机跳转和返回都需要露出当前选中行。
-    this.collapsed = revealFolder(this.folders, this.collapsed, folder.id)
-    this.folder = folder.id
-    // 只记录主机确实存在的目录。
-    this.remember(true)
+  // 布局、颜色和卡片在同一轮提交，避免先显示空格再逐个填充。
+  private publishPage(): void {
+    const folder = this.pendingFolder
+    if (!folder) return
+    clearTimeout(this.pendingPage)
+    this.pendingFolder = undefined
+    this.panelBackground = panelColor(folder)
+    this.visibleFolder = folder.id
+    this.boardVersion = this.generation
+    this.visibleCards = this.cards
+    // 只有网格尺寸沿父级继承。
     let columns = folder.columns
     let rows = folder.rows
     let parent = folder.parentId
@@ -325,25 +364,102 @@ struct Index {
       rows = rows ?? inherited?.rows
       parent = inherited?.parentId
     }
-    this.cols = Math.min(64, Math.max(1, columns || host.profile?.defaultColumns || 5))
-    this.rows = Math.min(64, Math.max(1, rows || host.profile?.defaultRows || 3))
-    // 上报目录后再订阅组件，注册表先于快照建立。
-    host.call('ReportFolderChanged', { folderId: folder.id, clientId: this.clientId,
-      navigationToken: token, isResync: !token } as Report).catch(() => {})
-    this.status = ''
-    this.cards = (folder.widgets ?? []).map((widget: Widget): Card => {
-      // 卡片引用在整个会话中保持不变。
-      return new Card(widget)
-    })
-    this.cards.forEach(card => { this.open(host, card, generation) })
+    this.cols = Math.min(64, Math.max(1, columns || this.host?.profile?.defaultColumns || 5))
+    this.rows = Math.min(64, Math.max(1, rows || this.host?.profile?.defaultRows || 3))
   }
 
-  private async open(host: Host, card: Card, generation: number): Promise<void> {
+  private showFolder(id: string, token?: string): void {
+    // 默认目录和父级尺寸按主机配置解析。
+    const host = this.host
+    if (!host) return
+    const folder = this.folders.find(f => f.id === id) ?? this.folders.find(f => f.isDefault) ?? this.folders[0]
+    // 同目录编辑保留会话和手势，真正切页才整体更新视图键。
+    const same = folder !== undefined && folder.id === this.folder && this.cards.length > 0
+    if (!same) {
+      // 只保留已经展示过的页面，离开后不维持后台订阅。
+      if (this.visibleFolder && this.folder === this.visibleFolder) {
+        this.snapshots.save(this.folder, this.cards.map(c => c.widget), this.cards.map(c => c.tree))
+      }
+      this.weatherTree = undefined
+      clearTimeout(this.pendingPage)
+      this.generation++
+      this.locks = 0
+    }
+    // 背景与新页面一同切换。
+    this.pendingFolder = folder
+    // 只回收删除、换型或离开目录的组件。
+    // 布局不变时不重新提交数组，避免触发整个列表的布局过程。
+    let layoutChanged = !same || this.cards.length !== folder?.widgets?.length
+    const previous = new Map<string, Card>()
+    if (same) this.cards.forEach(card => { previous.set(card.widget.id, card) })
+    const next = (folder?.widgets ?? []).map((widget: Widget, index: number): Card => {
+      if (!layoutChanged && layoutKey(this.cards[index].widget) !== layoutKey(widget)) layoutChanged = true
+      const old = previous.get(widget.id)
+      // 缓存仅填充画面，新会话就绪前不会派发点击。
+      if (!old || old.widget.type !== widget.type) {
+        const fresh = new Card(widget)
+        if (folder) fresh.tree = this.snapshots.read(folder.id, widget)
+        return fresh
+      }
+      // 布局移动复用原快照，内容有变化才换会话。
+      if (old.widget.data !== widget.data) old.dirty = true
+      if (old.dirty || layoutKey(old.widget) !== layoutKey(widget)) old.widget = widget
+      return old
+    })
+    // ArkUI 可能包装观察对象，复用判断只比较组件标识和类型。
+    const retained = new Map<string, string>()
+    if (same) next.forEach(item => { retained.set(item.widget.id, item.widget.type) })
+    for (const card of this.cards) {
+      if (retained.get(card.widget.id) !== card.widget.type || card.dirty) {
+        card.version++
+        if (card.session) host.call('CloseUiSession', [card.session]).catch(() => {})
+        card.session = ''
+      }
+    }
+    // 一次提交列表，避免先清空造成整屏空白。
+    if (layoutChanged) this.cards = next
+    // 空配置不能继续使用上一个目录的标识。
+    if (!folder) {
+      this.visibleCards = []
+      this.panelBackground = ''
+      this.visibleFolder = ''
+      this.folder = ''
+      this.status = '请在电脑端创建文件夹'
+      return
+    }
+    // 主机跳转和返回都需要露出当前选中行。
+    // 编辑时保留用户手动折叠的分支，避免重复写入上次访问记录。
+    if (!same || token) {
+      this.collapsed = revealFolder(this.folders, this.collapsed, folder.id)
+      this.folder = folder.id
+      this.remember(true)
+    }
+    // 热页立即显示；冷页最多等 100 毫秒，避免慢组件拖住整个页面。
+    if ((same && this.visibleFolder === folder.id) || this.cards.every(c => !!c.tree)) this.publishPage()
+    else if (!same) this.pendingPage = setTimeout(() => this.publishPage(), 100)
+    // 上报目录后再订阅组件，注册表先于快照建立。
+    // 同目录的普通刷新不重复触发主机导航同步。
+    if (!same || token) {
+      host.call('ReportFolderChanged', { folderId: folder.id, clientId: this.clientId,
+        navigationToken: token, isResync: !token } as Report).catch(() => {})
+    }
+    this.status = ''
+    // 仅启动新增或失效的订阅，其他卡片继续接收原会话消息。
+    this.cards.forEach(card => {
+      if (!card.dirty) return
+      card.dirty = false
+      card.revision = -1
+      this.open(host, card, card.version)
+    })
+  }
+
+  private async open(host: Host, card: Card, version: number): Promise<void> {
     // 组件打开与挂接分两步；切换目录期间产生的孤立会话及时关闭。
     try {
       const reply = await host.call('OpenWidgetUiSession', [{ widgetId: card.widget.id } as OpenWidget])
       if (!reply.accepted || !reply.sessionId) throw new Error()
-      if (generation !== this.generation) {
+      // 被删除或已再次更新的卡片不能挂接迟到的会话。
+      if (host !== this.host || version !== card.version) {
         await host.call('CloseUiSession', [reply.sessionId])
         return
       }
@@ -351,7 +467,10 @@ struct Index {
       const attached = await host.call('AttachUiSession', [{ sessionId: card.session } as Attach])
       if (!attached.accepted) throw new Error()
     } catch {
-      if (this.generation === generation) {
+      // 失败后下次刷新重试，避免向失效会话发送动作。
+      if (host === this.host && card.version === version) {
+        card.dirty = true
+        card.tree = undefined
         card.label = card.widget.type + ' · 暂不可用'
       }
     }
@@ -379,6 +498,10 @@ struct Index {
         this.profiles = host.profiles
         this.folders = host.folders
         if (changed) {
+          // 不允许跨配置读取历史画面。
+          this.snapshots = new PageCache()
+          this.visibleFolder = ''
+          this.folder = ''
           this.history = []
           this.collapsed = []
         }
@@ -390,17 +513,85 @@ struct Index {
         // 合并切换期间收到的编辑事件。
         if (host !== this.host || version !== this.refreshVersion) return
         this.switching = false
+        // 标记完整刷新结束，允许后续通知直接更新本地数据。
+        this.reload = -1
         if (this.refreshPending) {
           this.refreshPending = false
           this.refresh()
         }
       })
-    }, profile ? 0 : 250)
+    // 仅元数据缺失或结构变化时需要完整读取。
+    }, profile ? 0 : 80)
+  }
+
+  // 按官方客户端协议结束弹窗，避免返回页面后继续收到详情数据。
+  private closeModal(): void {
+    if (!this.modalId) return
+    const id = this.modalId
+    const session = this.modalSession
+    this.modalId = ''
+    this.modalSession = ''
+    this.modalTree = undefined
+    this.modalRevision = -1
+    this.host?.call('CompleteUiModal', [{ modalId: id, cancelled: true } as ModalRequest]).catch(() => {})
+    if (session) this.host?.call('CloseUiSession', [session]).catch(() => {})
+  }
+
+  // 先记下会话再挂接，防止首帧早于挂接响应到达。
+  private async openModal(id: string, title?: Object): Promise<void> {
+    const host = this.host
+    if (!host || id === this.modalId) return
+    this.closeModal()
+    this.modalId = id
+    this.modalTitle = title ? labelOf({ id: id, type: 'ui.text', properties: { text: title } }, host.dictionary) : ''
+    this.modalStatus = '加载中…'
+    try {
+      const reply = await host.call('OpenModalUiSession', [{ modalId: id } as ModalRequest])
+      if (!reply.accepted || !reply.sessionId) throw new Error()
+      // 关闭后才完成的请求不能覆盖下一次打开的内容。
+      if (this.host !== host || this.modalId !== id) {
+        host.call('CloseUiSession', [reply.sessionId]).catch(() => {})
+        return
+      }
+      this.modalSession = reply.sessionId
+      const attached = await host.call('AttachUiSession', [{ sessionId: reply.sessionId } as Attach])
+      if (!attached.accepted) throw new Error()
+    } catch {
+      if (this.modalId === id) this.modalStatus = '暂时无法加载详情'
+    }
+  }
+
+  // 仅协调当前目录，其他目录的推送在下次访问时直接使用。
+  private queueUpdate(): void {
+    if (this.localUpdate !== -1) return
+    this.localUpdate = setTimeout(() => {
+      this.localUpdate = -1
+      if (this.online && !this.switching) this.showFolder(this.folder)
+    }, 32)
   }
 
   private receive(type: string, body: Body): void {
     // 目录导航和组件集合更新与单个组件的树更新分开处理。
     if (!this.online) return
+    // 详情会话不能进入普通卡片刷新路径。
+    if (type === 'UiModalOpenedEvent' && body.modalId) {
+      this.openModal(body.modalId, body.title)
+      return
+    }
+    if (this.modalSession && body.sessionId === this.modalSession) {
+      if (type === 'UiSessionTreeUpdatedEvent' && body.tree && typeof body.revision === 'number' && body.revision >= this.modalRevision) {
+        this.modalTree = body.tree.root ?? body.tree
+        this.modalRevision = body.revision
+      } else if (body.patch && this.modalTree) {
+        // 补丁断档则重新获取完整详情。
+        const updated = patchTree(this.modalTree, this.modalRevision, body.patch)
+        if (updated) {
+          this.modalTree = updated
+          this.modalRevision = body.patch.toRevision
+        } else this.host?.call('AttachUiSession', [{ sessionId: this.modalSession } as Attach]).catch(() => {})
+      } else if (type === 'UiSessionClosedEvent' || type === 'UiSessionInvalidatedEvent') this.closeModal()
+      return
+    }
     if (type === 'FolderNavigationEvent') {
       const current = this.folders.find(f => f.id === this.folder)
       if (body.command === 'changeTo' && body.folderId) {
@@ -411,7 +602,44 @@ struct Index {
       else if (body.command === 'back') this.showFolder(this.history.pop() ?? '')
       return
     }
-    if (/^(Folder|Widget|Profile)/.test(type)) { this.refresh(); return }
+    // 直接应用已知目录的组件增删改；不完整消息回退至主机完整快照。
+    if (/^(Folder|Widget|Profile)/.test(type)) {
+      const folder = this.folders.find(f => f.id === (body.folderId ?? body.folder?.id))
+      const updates: Widget[] = body.widgets ?? (body.widget ? [body.widget] : [])
+      const removed: string[] = body.widgetIds ?? (body.widgetId ? [body.widgetId] : [])
+      // 运行时状态变化不一定改变配置数据，按主机通知标记对应组件。
+      if (type === 'WidgetUpdatedEvent' || type === 'WidgetsUpdatedEvent' || type === 'WidgetStateInvalidatedEvent') {
+        const ids = new Set<string>((body.widgets ?? []).map(w => w.id))
+        ids.add(body.widgetId ?? body.widget?.id ?? '')
+        this.cards.forEach(c => { if (ids.has(c.widget.id)) c.dirty = true })
+      }
+      if (type === 'WidgetStateInvalidatedEvent' && body.widgetId) {
+        this.queueUpdate()
+        return
+      }
+      // 全量刷新在途时重新排队，防止旧响应覆盖后到的局部修改。
+      if (folder && !this.switching && this.reload === -1) {
+        // 已知页面的外观直接同步，保留独立推送的组件列表。结构变化仍读取完整目录。
+        const changed = body.folder
+        if (type === 'FolderUpdatedEvent' && changed && changed.id === folder.id &&
+          changed.name === folder.name && changed.parentId === folder.parentId && changed.isDefault === folder.isDefault &&
+          changed.rows === folder.rows && changed.columns === folder.columns && changed.backgroundColor !== folder.backgroundColor) {
+          folder.backgroundColor = changed.backgroundColor
+          if (folder.id === this.visibleFolder) this.panelBackground = panelColor(folder)
+          return
+        }
+        const deleting = /^Widgets?DeletedEvent$/.test(type)
+        const editing = /^Widget(s?(Created|Updated)|PositionsUpdated)Event$/.test(type)
+        const current: Widget[] = folder.widgets ?? []
+        if ((deleting && removed.length) || (editing && updates.length && updates.every(w => !!w.id && (!!w.type || current.some(old => old.id === w.id))))) {
+          folder.widgets = mergeWidgets(current, updates, deleting ? removed : [])
+          if (folder.id === this.folder) this.queueUpdate()
+          return
+        }
+      }
+      this.refresh()
+      return
+    }
     const card = this.cards.find(c => c.session && c.session === body.sessionId)
     if (!card) return
     // 属性变动本地合并，丢帧或结构变动时请求主机重发快照。
@@ -419,16 +647,24 @@ struct Index {
       if (body.revision < card.revision) return
       card.tree = body.tree.root ?? body.tree
       card.revision = body.revision
+      // 首帧全部到达后不再等待定时器。
+      if (this.pendingFolder && this.cards.every(c => !!c.tree)) this.publishPage()
     } else if (type === 'UiSessionPatchedEvent' && body.patch && card.tree) {
       const next = patchTree(card.tree, card.revision, body.patch)
       if (!next) {
-        this.host?.call('AttachUiSession', [{ sessionId: card.session } as Attach]).catch(() => this.refresh())
+        // 重取快照失败只恢复当前会话。
+        const session = card.session
+        this.host?.call('AttachUiSession', [{ sessionId: session } as Attach]).catch(() => {
+          if (card.session === session) { card.dirty = true; this.refresh() }
+        })
         return
       }
       card.tree = next
       card.revision = body.patch.toRevision
     } else if (type === 'UiSessionInvalidatedEvent' || type === 'UiSessionClosedEvent') {
-      this.refresh()
+      // 合并同一组件短时间内的失效消息。
+      card.dirty = true
+      this.queueUpdate()
       return
     } else return
   }
@@ -461,11 +697,14 @@ struct Index {
     } catch { this.status = '触觉设置未保存' }
   }
 
-  private emit(card: Card, event: string, value?: number | boolean, id?: string): void {
+  private emit(source: Card, event: string, value?: number | boolean, id?: string): void {
     // 以最新版本派发，禁用、过期或不支持的动作一律跳过。
     const host = this.host
-    // 不在后台执行延迟到达的手势。
-    if (!this.foreground || !host || !card.tree || !this.cards.some(c => c.session === card.session)) return
+    // 子组件传回的观察对象可能经过代理，按会话和组件标识查找当前卡片。
+    if (!this.foreground || !host || !source.session) return
+    const card = this.cards.find(item => item.session === source.session && item.widget.id === source.widget.id)
+    // 等待新快照时仍显示旧画面，但不能使用旧事件绑定。
+    if (!card || !card.tree || card.revision < 0) return
     const node = target(card.tree, event, id)
     if (!node) return
     // 校验通过即反馈，双击由本地定时器分隔两次短震。
@@ -501,10 +740,13 @@ struct Index {
           .backgroundColor($r('app.color.empty_cell')).hitTestBehavior(HitTestMode.None)
           .position({ x: i % this.cols * (this.side() + 7), y: Math.floor(i / this.cols) * (this.side() + 7) })
       }, (i: number) => String(i))
-      ForEach(this.cards, (card: Card, index: number) => {
+      // 按卡片引用绑定，其他卡片增删时不受数组下标偏移影响。
+      ForEach(this.visibleCards, (card: Card) => {
         Stack() {
           // 断开后取消加载，不向其他主机发送请求。
-          DeckTile({ card: this.cards[index], side: this.side(),
+          DeckTile({ card: card, side: this.side(),
+            // 仅使用当前选中天气组件下发的数据。
+            weather: (item: Card) => { if (item.session && item.tree) this.weatherTree = item.tree },
             loadImage: (path: string) => this.host?.loadImage(path) ?? Promise.reject(new Error('已断开')),
             dictionary: this.host?.dictionary ?? {}, clockOffset: this.host?.offsetMs ?? 0,
             emit: (item: Card, event: string, value?: number | boolean, id?: string) => {
@@ -515,8 +757,62 @@ struct Index {
         }.width((this.side() + 7) * Math.max(card.widget.width || 1, 1) - 7)
           .height((this.side() + 7) * Math.max(card.widget.height || 1, 1) - 7)
           .position({ x: card.widget.positionX * (this.side() + 7), y: card.widget.positionY * (this.side() + 7) })
-      }, (card: Card) => this.generation + ':' + card.widget.id)
+      }, (card: Card) => this.boardVersion + ':' + layoutKey(card.widget))
     }.width((this.side() + 7) * this.cols - 7).height((this.side() + 7) * this.rows - 7)
+  }
+
+  // 详情只读取当前主机已经下发的文本，缺少的天气字段不补造。
+  private weatherText(root: UiNode, suffix: string): string {
+    const node = flatten(root).find(n => n.id.endsWith(suffix) && n.type === 'ui.text')
+    return node ? labelOf(node, this.host?.dictionary ?? {}) : ''
+  }
+
+  // 预报图标与当天实况来自不同的资源节点。
+  private weatherIcon(root: UiNode): string {
+    const node = flatten(root).find(n => n.type === 'ui.image')
+    return node ? resource(node) : ''
+  }
+
+  @Builder
+  weatherDetails(root: UiNode) {
+    // 狭窄屏幕允许滚动查看每一天，避免卡片内的省略号。
+    Stack() {
+      Stack() {}.width('100%').height('100%').backgroundColor('#66000000').onClick(() => this.weatherTree = undefined)
+      Column({ space: 12 }) {
+        Row() {
+          Text(this.weatherText(root, '.location') || '天气详情').fontSize(20).fontWeight(FontWeight.Bold)
+            .layoutWeight(1).fontColor($r('app.color.primary_text'))
+          Button('×').width(44).height(44).padding(0).fontSize(26).accessibilityText('关闭天气详情')
+            .backgroundColor($r('app.color.tab')).fontColor($r('app.color.primary_text')).onClick(() => this.weatherTree = undefined)
+        }.width('100%')
+        Scroll() {
+          Column({ space: 12 }) {
+            // 实况图标和温度使用原卡片同一位置的数据。
+            Row({ space: 14 }) {
+              if (this.weatherIcon(root.children?.find(n => n.id === 'weather.current') ?? root)) {
+                BitmapImage({ path: this.weatherIcon(root.children?.find(n => n.id === 'weather.current') ?? root),
+                  loadImage: (path: string) => this.host?.loadImage(path) ?? Promise.reject(new Error('已断开')) }).width(54).height(54)
+              }
+              Text(this.weatherText(root, '.temp')).fontSize(42).fontWeight(FontWeight.Bold).fontColor($r('app.color.primary_text'))
+              Text(this.weatherText(root, '.condition')).fontSize(18).fontColor($r('app.color.secondary_text'))
+            }.width('100%')
+            // 节点标识中包含主机所在地的日期，星期使用主机词典。
+            ForEach(flatten(root).find(n => n.id === 'weather.forecast')?.children ?? [], (day: UiNode) => {
+              Column() {
+                Divider()
+                Row({ space: 10 }) {
+                  Text(day.id.slice(-5) + '  ' + this.weatherText(day, '.day')).layoutWeight(1).fontColor($r('app.color.primary_text'))
+                  BitmapImage({ path: this.weatherIcon(day), loadImage: (path: string) =>
+                    this.host?.loadImage(path) ?? Promise.reject(new Error('已断开')) }).width(26).height(26)
+                  Text(this.weatherText(day, '.min')).fontColor($r('app.color.secondary_text'))
+                  Text(this.weatherText(day, '.max')).fontWeight(FontWeight.Bold).fontColor($r('app.color.primary_text'))
+                }.width('100%').height(48)
+              }
+            }, (day: UiNode) => day.id)
+          }.width('100%')
+        }.constraintSize({ maxHeight: this.heightVp * 0.65 })
+      }.padding(18).width(Math.min(440, this.widthVp - 32)).borderRadius(22).backgroundColor($r('app.color.surface'))
+    }.width('100%').height('100%')
   }
 
   @Builder
@@ -621,6 +917,27 @@ struct Index {
         }
       }.width(46).height(46).padding(0).margin(8).backgroundColor($r('app.color.tab'))
         .accessibilityText(this.optionsOpen ? '关闭面板设置' : '面板设置').onClick(() => this.optionsOpen = !this.optionsOpen)
+      // 主机弹窗优先于本地天气详情。
+      if (this.weatherTree && !this.modalId) { this.weatherDetails(this.weatherTree) }
+      // 遮罩拦截底层按钮，详情沿用主机的节点布局和本地化数据。
+      if (this.modalId) {
+        Stack() {
+          Stack() {}.width('100%').height('100%').backgroundColor('#66000000').onClick(() => this.closeModal())
+          Column() {
+            Row() {
+              Text(this.modalTitle).layoutWeight(1).fontWeight(FontWeight.Bold).fontColor($r('app.color.primary_text'))
+              Button('×').width(44).height(44).fontSize(24).padding(0).accessibilityText('关闭详情').onClick(() => this.closeModal())
+            }.width('100%')
+            if (this.modalTree) {
+              NodeRenderer({ tree: this.modalTree, dictionary: this.host?.dictionary ?? {},
+                loadImage: (path: string) => this.host?.loadImage(path) ?? Promise.reject(new Error('已断开')),
+                clockOffset: this.host?.offsetMs ?? 0 }).layoutWeight(1).width('100%')
+            } else {
+              Text(this.modalStatus).fontColor($r('app.color.primary_text'))
+            }
+          }.width('94%').height('90%').padding(14).borderRadius(20).backgroundColor($r('app.color.surface'))
+        }.width('100%').height('100%')
+      }
     }.width('100%').layoutWeight(1)
   }
 
@@ -669,6 +986,8 @@ struct Index {
       if (this.online) { this.panel() } else { this.login() }
       // 状态提示在两种背景上都保持可读。
       if (this.status) { Text(this.status).fontColor($r('app.color.notice')).fontSize(15) }
-    }.width('100%').height('100%').padding(this.online ? 0 : 16).backgroundColor($r('app.color.background'))
+    // 面板空白区域跟随主机，登录页面继续使用系统背景。
+    }.width('100%').height('100%').padding(this.online ? 0 : 16)
+      .backgroundColor(this.online && this.panelBackground ? this.panelBackground : $r('app.color.background'))
   }
 }

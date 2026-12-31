@@ -4,6 +4,34 @@ assert.equal(imagePath('a/b?x', 'v&1'), '/api/ui/resources/a%2Fb%3Fx?v=v%261')
 assert.equal(imagePath('..', ''), '')
 assert.equal(imagePath('mic', ''), '/api/ui/resources/mic')
 import assert from 'node:assert/strict'
+// 目录独立配色，空值不得继承上一级，透明度按 ArkUI 通道顺序换算。
+import { panelColor, layoutKey, PageCache, mergeWidgets } from '../entry/src/main/ets/pages/Protocol.ts'
+assert.equal(panelColor({id:'nested',parentId:'home'}), '')
+for (const [backgroundColor, expected] of [
+  ['#7d9184','#7d9184'], ['#abcdef80','#80abcdef'], ['#abc','#aabbcc'], ['#abc8','#88aabbcc'],
+  ['rgba(97, 183, 128, 0.5)','#8061b780'], ['rgba(18,18,18,.6)','#99121212'],
+  ['rgb(97 183 128 / 100%)','#ff61b780'], ['rgb(255,0,12)','#ff000c'], ['transparent','#00000000'],
+  ['rgba(256,0,0,1)',''], ['rgba(0,0,0,2)',''], ['bad','']
+]) assert.equal(panelColor({backgroundColor}), expected)
+// 内容变化不销毁视图，坐标、尺寸和类型变化仅更新自己的视图键。
+const tile = { id:'one', type:'ActionButton', positionX:0, positionY:0, width:1, height:1 }
+// 更新位置不丢配置，批量更新和删除不影响未编辑的卡片。
+const original = {...tile, data:'v1'}
+const added = {...tile, id:'two'}
+const moved = mergeWidgets([original], [{id:'one',positionX:2}, added], [])
+assert.deepEqual(moved, [{...original,positionX:2}, added])
+assert.deepEqual(mergeWidgets(moved, [], ['one']), [added])
+// 快照只复用相同内容，旧页面和已变更的配置必须失效。
+const pages = new PageCache()
+for (const id of ['a','b','c','d']) pages.save(id, [original], [{id}])
+assert.equal(pages.read('a', original), undefined)
+assert.deepEqual(pages.read('b', moved[0]), {id:'b'})
+assert.equal(pages.read('b', {...original,data:'v2'}), undefined)
+assert.equal(pages.read('b', {...original,type:'Weather'}), undefined)
+assert.equal(layoutKey(tile), layoutKey({...tile, data:'new'}))
+for (const edit of [{positionX:1},{positionY:1},{height:2},{width:2},{type:'Weather'}]) {
+  assert.notEqual(layoutKey(tile), layoutKey({...tile, ...edit}))
+}
 // 真机菜单应按父子关系排序，即使子目录先于父级返回。
 import { folderRows, revealFolder, selectProfile } from '../entry/src/main/ets/pages/Protocol.ts'
 const menuFolders = [
@@ -49,6 +77,26 @@ assert.equal(resumeAction(true,true,false),'skip')
 assert.equal(resumeAction(true,false,true),'check')
 assert.equal(resumeAction(true,false,false),'connect')
 const read = path => readFileSync(new URL(path, import.meta.url), 'utf8')
+// 直接执行页面的事件派发逻辑，模拟 ArkUI 子组件传回不同的观察代理。
+import { stripTypeScriptTypes } from 'node:module'
+{
+  const page = read('../entry/src/main/ets/pages/Index.ets')
+  const emit = page.slice(page.indexOf('  private emit('), page.indexOf('  private side('))
+  const Panel = new Function('target', 'touchDuration', 'interaction',
+    stripTypeScriptTypes('class Panel {' + emit + '}') + ';return Panel')(target, touchDuration, interaction)
+  const sent = []
+  const card = { widget: { id: 'home' }, session: 'active', revision: 4,
+    tree: { id: 'go', type: 'ui.button', properties: { events: ['press'] } } }
+  const panel = Object.assign(new Panel(), { foreground: true, cards: [card],
+    host: { call: async (name, body) => { sent.push([name, body]); return { accepted: true } } } })
+  // 有效点击应送达一次，过期会话、错误组件和未收到首帧时都应拦截。
+  panel.emit(new Proxy(card, {}), 'press', undefined, 'go')
+  panel.emit({ ...card, session: 'old' }, 'press', undefined, 'go')
+  panel.emit({ ...card, widget: { id: 'other' } }, 'press', undefined, 'go')
+  card.revision = -1
+  panel.emit(card, 'press', undefined, 'go')
+  assert.deepEqual(sent, [['SendUiEvent', interaction('active', 4, 'go', 'press')]])
+}
 const app = JSON.parse(read('../AppScope/app.json5')).app
 const module = JSON.parse(read('../entry/src/main/module.json5')).module
 // 校验商店图标与启动器原图完全一致，避免误传构建后缩小的图片。

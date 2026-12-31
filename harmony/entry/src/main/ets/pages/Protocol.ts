@@ -42,6 +42,8 @@ export function request(id: string, type: string, payload: Object): string {
 
 // 仅保留渲染和事件分发所需的主机字段。
 export interface Widget {
+  // 比较主机配置时排除位置和尺寸变化。
+  data?: string
   id: string
   positionX: number
   positionY: number
@@ -51,6 +53,8 @@ export interface Widget {
 }
 
 export interface Folder {
+  // 背景只属于当前页面。
+  backgroundColor?: string
   id: string
   name: string
   parentId?: string
@@ -127,6 +131,85 @@ export interface Profile {
   name: string
   defaultColumns: number
   defaultRows: number
+}
+
+// 页面背景只使用当前目录；空值交给系统主题，不能继承其他页面。
+export function panelColor(current: Folder): string {
+  const value = (current.backgroundColor ?? '').trim().toLowerCase()
+  if (value === 'transparent') return '#00000000'
+  // 网页色值的透明度在末尾，ArkUI 使用前置透明度。
+  if (/^#[a-f\d]{3,4}$/.test(value) || /^#[a-f\d]{6}([a-f\d]{2})?$/.test(value)) {
+    const hex = value.length < 6 ? value.slice(1).split('').map(c => c + c).join('') : value.slice(1)
+    return '#' + hex.slice(6) + hex.slice(0, 6)
+  }
+  // 兼容主机颜色选择器输出的整数、百分比通道和小数透明度。
+  const match = /^rgba?\(([^()]+)\)$/.exec(value)
+  if (!match) return ''
+  const parts = match[1].trim().split(/\s*[,/]\s*|\s+/)
+  if (parts.length !== 3 && parts.length !== 4) return ''
+  const bytes: string[] = []
+  for (let i = 0; i < parts.length; i++) {
+    const part = parts[i]
+    if (!/^(?:\d+\.?\d*|\.\d+)%?$/.test(part)) return ''
+    const limit = part.endsWith('%') ? 100 : i === 3 ? 1 : 255
+    const n = parseFloat(part)
+    if (n > limit) return ''
+    bytes.push(Math.round(n / limit * 255).toString(16).padStart(2, '0'))
+  }
+  return '#' + (bytes[3] ?? '') + bytes.slice(0, 3).join('')
+}
+
+// 只缓存最近三个页面的只读显示树，不能复用旧会话或已变更的组件配置。
+interface SavedTree { widget: Widget; tree: UiNode }
+export class PageCache {
+  private pages: Map<string, Map<string, SavedTree>> = new Map()
+  private order: string[] = []
+
+  // 离开时保存已就绪的画面，不复制会话和手势对象。
+  save(id: string, widgets: Widget[], trees: (UiNode | undefined)[]): void {
+    const page = new Map<string, SavedTree>()
+    widgets.forEach((widget: Widget, i: number) => {
+      const tree = trees[i]
+      if (tree) page.set(widget.id, { widget: widget, tree: tree })
+    })
+    if (!page.size) return
+    this.order = this.order.filter(key => key !== id)
+    this.order.push(id)
+    this.pages.set(id, page)
+    if (this.order.length > 3) this.pages.delete(this.order.shift()!)
+  }
+
+  // 仅位置变化时仍可复用，主机会推送最新树替换快照。
+  read(id: string, widget: Widget): UiNode | undefined {
+    const saved = this.pages.get(id)?.get(widget.id)
+    return saved && saved.widget.type === widget.type && saved.widget.data === widget.data ? saved.tree : undefined
+  }
+}
+
+// 保留原顺序并合并主机增删改，位置事件可能只携带坐标。
+export function mergeWidgets(current: Widget[], incoming: Widget[], removed: string[]): Widget[] {
+  const items = new Map<string, Widget>()
+  current.forEach(w => { items.set(w.id, w) })
+  for (const change of incoming) {
+    const old = items.get(change.id)
+    // 新增组件携带完整定义，保留主机提供的扩展字段。
+    if (!old) {
+      items.set(change.id, change)
+      continue
+    }
+    // 局部消息未包含的字段沿用已加载数据。
+    items.set(change.id, { id: change.id, type: change.type ?? old?.type ?? '',
+      positionX: change.positionX ?? old?.positionX ?? 0, positionY: change.positionY ?? old?.positionY ?? 0,
+      width: change.width ?? old?.width ?? 1, height: change.height ?? old?.height ?? 1,
+      data: change.data ?? old?.data })
+  }
+  removed.forEach(id => { items.delete(id) })
+  return Array.from(items.values())
+}
+
+// 移动和缩放只改变对应的视图键，保留数据会话。
+export function layoutKey(widget: Widget): string {
+  return [widget.id, widget.type, widget.positionX, widget.positionY, widget.width, widget.height].join(':')
 }
 
 // 处理直接节点和带 root 的文档两种树结构。

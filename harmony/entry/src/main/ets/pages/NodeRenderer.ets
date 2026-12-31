@@ -41,7 +41,8 @@ interface Place {
 interface Source { resourceId?: string; contentHash?: string }
 
 // 资源限定在配对主机，避免加载节点指定的任意网址。
-function resource(node: UiNode): string {
+// 详情和卡片共用受限的主机资源路径。
+export function resource(node: UiNode): string {
   const source = node.properties?.['source'] as Source | undefined
   return imagePath(source?.resourceId ?? '', source?.contentHash ?? '')
 }
@@ -127,7 +128,7 @@ function arcPoints(node: UiNode, unit: number, w: number, h: number, fraction: n
 
 // 图片节点独立持有异步状态，路径变化时丢弃旧请求结果。
 @Component
-struct BitmapImage {
+export struct BitmapImage {
   @Prop @Watch('reload') path: string = ''
   @Prop fit: boolean = false
   loadImage?: (path: string) => Promise<image.PixelMap>
