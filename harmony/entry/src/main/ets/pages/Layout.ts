@@ -68,6 +68,8 @@ export function timeLabel(node: UiNode, now: number): string {
   const p = progress(node)
   const format = word(node, 'format')
   if (!p) {
+    // 与电脑端一致，缺失媒体进度时不显示时间。
+    if (node.type === 'macrodeck.progress-text') return ''
     // 时钟和日期使用校准后的系统时间。
     const date = new Date(now)
     // 默认日期显示月日和星期，避免系统默认的美式数字日期。

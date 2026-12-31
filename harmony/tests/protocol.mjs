@@ -4,6 +4,10 @@ assert.equal(imagePath('a/b?x', 'v&1'), '/api/ui/resources/a%2Fb%3Fx?v=v%261')
 assert.equal(imagePath('..', ''), '')
 assert.equal(imagePath('mic', ''), '/api/ui/resources/mic')
 import assert from 'node:assert/strict'
+// 主机未提供媒体进度时保留空白，收到播放快照后才显示时长。
+assert.equal(timeLabel({type:'macrodeck.progress-text'},0),'')
+assert.equal(timeLabel({type:'macrodeck.progress-text',properties:{format:'duration',
+  value:{$progress:{positionMs:0,durationMs:125000,rate:0}}}},0),'2:05')
 // 目录独立配色，空值不得继承上一级，透明度按 ArkUI 通道顺序换算。
 import { panelColor, layoutKey, PageCache, mergeWidgets } from '../entry/src/main/ets/pages/Protocol.ts'
 assert.equal(panelColor({id:'nested',parentId:'home'}), '')

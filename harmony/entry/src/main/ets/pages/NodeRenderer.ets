@@ -411,7 +411,7 @@ struct UiNodeView {
   @Builder
   clockFace(d: number) {
     Stack() {
-      Circle().width(d * 0.96).height(d * 0.96).fill('#0B808080')
+      Stack().width(d * 0.96).height(d * 0.96).borderRadius(d * 0.48).backgroundColor('#0B808080')
       ForEach([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], (i: number) => {
         this.clockLine(d, i * 30, i % 3 === 0 ? 0.37 : 0.405, 0.44, i % 3 === 0 ? 0.025 : 0.015,
           i % 3 === 0 ? $r('app.color.secondary_text') : '#999999')
@@ -421,7 +421,7 @@ struct UiNodeView {
       if (this.model.node.properties?.['seconds'] === true) {
         this.clockLine(d, -3, -0.08, 0.37, 0.0125, $r('app.color.accent'))
       }
-      Circle().width(d * 0.052).height(d * 0.052).fill($r('app.color.accent'))
+      Stack().width(d * 0.052).height(d * 0.052).borderRadius(d * 0.026).backgroundColor($r('app.color.accent'))
     }.width(d).height(d)
   }
 
@@ -617,9 +617,11 @@ struct UiNodeView {
 
   @Builder
   progressContent() {
-    Progress({ value: this.fraction(), total: 1, type: ProgressType.Linear })
-      .width('100%')
-      .color(color(this.model.node, 'levelColor', $r('app.color.accent')))
+    // 电脑端未加载媒体时只绘制轨道，避免系统进度组件自动显示数值。
+    Stack({ alignContent: Alignment.Start }) {
+      Row().height('100%').width(Math.max(0, Math.min(1, this.fraction())) * 100 + '%')
+        .backgroundColor(color(this.model.node, 'levelColor', $r('app.color.accent')))
+    }.width('100%').height('100%').backgroundColor(color(this.model.node, 'trackColor', '#16808080')).borderRadius(20).clip(true)
   }
 
   @Builder
@@ -632,8 +634,8 @@ struct UiNodeView {
           .width(this.iconExtent() * 16 / 24).height(this.iconExtent() * 22 / 24)
           .border({ width: this.iconExtent() / 12, color: ink(this.model.node), radius: this.iconExtent() / 8 })
         // 底部圆点与手机轮廓保持相同线宽。
-        Circle().width(this.iconExtent() / 12).height(this.iconExtent() / 12)
-          .fill(ink(this.model.node)).translate({ y: this.iconExtent() / 4 })
+        Stack().width(this.iconExtent() / 12).height(this.iconExtent() / 12)
+          .borderRadius(this.iconExtent() / 24).backgroundColor(ink(this.model.node)).translate({ y: this.iconExtent() / 4 })
       }.width(this.iconExtent()).height(this.iconExtent())
     } else if (word(this.model.node, 'icon') === 'pause') {
       Row({ space: this.iconExtent() * 0.22 }) {
@@ -669,7 +671,14 @@ struct UiNodeView {
 
   @Builder
   content() {
-    if (this.model.kind === 'ui.button' && this.model.node.properties?.['source']) {
+    // 日历未接入时沿用主机词条，按电脑端布局放在面板顶部。
+    if (this.model.kind === 'ui.text' && this.model.node.id.endsWith('.noCalendars')) {
+      Text(this.displayText()).width('100%').height('100%').textAlign(TextAlign.Center).align(Alignment.Top)
+        .fontSize(Math.min(14, this.model.unit * 0.10)).fontColor(ink(this.model.node))
+    } else if (this.model.kind === 'ui.image' && this.model.node.id.endsWith('.coverPlaceholder')) {
+      // 空封面用灰色音符，真实专辑图片仍按主机资源加载。
+      Text('♫').fontColor('#A5A5AC').fontSize(this.model.unit * 0.38).textAlign(TextAlign.Center)
+    } else if (this.model.kind === 'ui.button' && this.model.node.properties?.['source']) {
       this.artworkContent()
     } else if (this.model.kind === 'ui.stack' || this.model.kind === 'ui.list' || this.model.kind === 'ui.button') {
       this.stackLayout()

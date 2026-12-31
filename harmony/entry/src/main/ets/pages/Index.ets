@@ -61,6 +61,7 @@ struct DeckTile {
   build() {
     // 卡片负责外观与占位，协议节点决定内部布局和交互。
     Stack() {
+      // 日历、播放器和空态都使用电脑端的节点及事件绑定。
       if (this.card.tree) {
         NodeRenderer({ tree: this.card.tree, loadImage: this.loadImage, dictionary: this.dictionary, clockOffset: this.clockOffset,
           lock: this.lock, send: (node: string, name: string, value?: number | boolean) => {
@@ -910,9 +911,9 @@ struct Index {
         } else {
           // 固定横排三个圆点，避免字体宽度和系统字号导致换行。
           Row({ space: 4 }) {
-            Circle().width(4).height(4).fill($r('app.color.primary_text'))
-            Circle().width(4).height(4).fill($r('app.color.primary_text'))
-            Circle().width(4).height(4).fill($r('app.color.primary_text'))
+            Stack().width(4).height(4).borderRadius(2).backgroundColor($r('app.color.primary_text'))
+            Stack().width(4).height(4).borderRadius(2).backgroundColor($r('app.color.primary_text'))
+            Stack().width(4).height(4).borderRadius(2).backgroundColor($r('app.color.primary_text'))
           }
         }
       }.width(46).height(46).padding(0).margin(8).backgroundColor($r('app.color.tab'))
