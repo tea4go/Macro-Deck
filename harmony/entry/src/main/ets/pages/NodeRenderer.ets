@@ -283,6 +283,8 @@ struct UiNodeView {
   private surfaceColor(): ResourceColor {
     const n = this.model.node
     if (this.model.kind === 'ui.shape') return color(n, 'background', color(n, 'color', Color.Transparent))
+    // 主机省略动作按钮底色时沿用电脑端的默认强调色，显式背景仍优先。
+    if (n.type === 'ui.button' && n.id === 'actionButton') return color(n, 'background', '#2196F3')
     return color(n, 'background', Color.Transparent)
   }
 
@@ -621,7 +623,18 @@ struct UiNodeView {
 
   @Builder
   iconContent() {
-    if (word(this.model.node, 'icon') === 'pause') {
+    // 电池表盘的设备图标使用 24 单位画布，描边和圆点跟随主机角色色。
+    if (word(this.model.node, 'icon') === 'device-phone') {
+      Stack() {
+        // 边框包含描边宽度，外沿对应画布横向 4 到 20、纵向 1 到 23。
+        Stack() {}
+          .width(this.iconExtent() * 16 / 24).height(this.iconExtent() * 22 / 24)
+          .border({ width: this.iconExtent() / 12, color: ink(this.model.node), radius: this.iconExtent() / 8 })
+        // 底部圆点与手机轮廓保持相同线宽。
+        Circle().width(this.iconExtent() / 12).height(this.iconExtent() / 12)
+          .fill(ink(this.model.node)).translate({ y: this.iconExtent() / 4 })
+      }.width(this.iconExtent()).height(this.iconExtent())
+    } else if (word(this.model.node, 'icon') === 'pause') {
       Row({ space: this.iconExtent() * 0.22 }) {
         Rect().width(this.iconExtent() * 0.16).height(this.iconExtent() * 0.8).fill(ink(this.model.node))
         Rect().width(this.iconExtent() * 0.16).height(this.iconExtent() * 0.8).fill(ink(this.model.node))

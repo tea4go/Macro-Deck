@@ -4,6 +4,29 @@ assert.equal(imagePath('a/b?x', 'v&1'), '/api/ui/resources/a%2Fb%3Fx?v=v%261')
 assert.equal(imagePath('..', ''), '')
 assert.equal(imagePath('mic', ''), '/api/ui/resources/mic')
 import assert from 'node:assert/strict'
+// 真机菜单应按父子关系排序，即使子目录先于父级返回。
+import { folderRows, revealFolder, selectProfile } from '../entry/src/main/ets/pages/Protocol.ts'
+const menuFolders = [
+  {id:'three',parentId:'two'}, {id:'home'}, {id:'nav',parentId:'home'},
+  {id:'two',parentId:'nav'}, {id:'other',parentId:'home'}
+]
+assert.deepEqual(folderRows(menuFolders, []).map(r => [r.folder.id,r.depth,r.branch]), [
+  ['home',0,true], ['nav',1,true], ['two',2,true], ['three',3,false], ['other',1,false]
+])
+// 折叠隐藏整个子树，跳转只重新展开当前路径。
+assert.deepEqual(folderRows(menuFolders, ['nav']).map(r => r.folder.id), ['home','nav','other'])
+assert.deepEqual(revealFolder(menuFolders, ['home','nav','two','other'], 'three'), ['other'])
+// 孤立目录和循环引用不能导致丢行、重复或死循环。
+const malformed = [{id:'a',parentId:'b'},{id:'b',parentId:'a'},{id:'c',parentId:'missing'}]
+assert.deepEqual(folderRows(malformed, []).map(r => r.folder.id), ['c','a','b'])
+assert.deepEqual(revealFolder(malformed, ['a','b'], 'b'), [])
+// 同名配置按标识切换，刷新保持选择，删除后回退。
+const menuProfiles = [{id:'a',name:'同名'},{id:'b',name:'同名'}]
+assert.equal(selectProfile(menuProfiles,'b','a','a').id,'b')
+assert.equal(selectProfile(menuProfiles,undefined,'b','a').id,'b')
+assert.equal(selectProfile(menuProfiles,undefined,undefined,'b').id,'b')
+assert.equal(selectProfile(menuProfiles,'deleted').id,'a')
+assert.equal(selectProfile([]),undefined)
 // 直接验证生产布局器，覆盖真实计时节点的缺省值。
 import { layout, cellSize, arc, timeLabel } from '../entry/src/main/ets/pages/Layout.ts'
 // 使用可控时钟校验手势期间的同步策略。

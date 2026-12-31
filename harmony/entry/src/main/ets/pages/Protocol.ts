@@ -60,6 +60,68 @@ export interface Folder {
   widgets: Widget[]
 }
 
+// 将层级信息和可见行一起交给菜单，避免在组件中递归构建。
+export interface FolderRow {
+  folder: Folder
+  depth: number
+  branch: boolean
+}
+
+// 先按父级分组，保留主机返回的同级顺序。缺失父级时提升为根。
+export function folderRows(folders: Folder[], collapsed: string[]): FolderRow[] {
+  const ids = new Set<string>(folders.map(f => f.id))
+  const children = new Map<string, Folder[]>()
+  for (const f of folders) {
+    const parent = f.parentId && ids.has(f.parentId) ? f.parentId : ''
+    const siblings: Folder[] = children.get(parent) ?? []
+    siblings.push(f)
+    children.set(parent, siblings)
+  }
+  // 折叠的后代也要标记为已访问，防止补救循环引用时重新显示。
+  const seen = new Set<string>()
+  const rows: FolderRow[] = []
+  const roots: Folder[] = children.get('') ?? []
+  for (const root of roots.concat(folders)) {
+    if (seen.has(root.id)) continue
+    // 显式栈支持深目录，负深度表示祖先已折叠。
+    const stack: Folder[] = [root]
+    const depths: number[] = [0]
+    while (stack.length > 0) {
+      const f = stack.pop()!
+      const depth = depths.pop()!
+      if (seen.has(f.id)) continue
+      seen.add(f.id)
+      const nested: Folder[] = children.get(f.id) ?? []
+      if (depth >= 0) rows.push({ folder: f, depth: depth, branch: nested.length > 0 })
+      // 逆序入栈使第一个子目录先显示。
+      const next = depth < 0 || collapsed.includes(f.id) ? -1 : depth + 1
+      for (let i = nested.length - 1; i >= 0; i--) {
+        stack.push(nested[i])
+        depths.push(next)
+      }
+    }
+  }
+  return rows
+}
+
+// 跳转到深层目录时只打开祖先，保留其他分支的折叠状态。
+export function revealFolder(folders: Folder[], collapsed: string[], id: string): string[] {
+  const ancestors = new Set<string>()
+  let parent = folders.find(f => f.id === id)?.parentId
+  // 防止主机返回的父级链形成环。
+  while (parent && !ancestors.has(parent)) {
+    ancestors.add(parent)
+    parent = folders.find(f => f.id === parent)?.parentId
+  }
+  return collapsed.filter(key => !ancestors.has(key))
+}
+
+// 显式选择优先，配置已删除时回退到主机列表首项。
+export function selectProfile(profiles: Profile[], requested?: string, current?: string, startup?: string): Profile | undefined {
+  const id = requested ?? current ?? startup
+  return profiles.find(p => p.id === id) ?? profiles[0]
+}
+
 export interface Profile {
   id: string
   name: string

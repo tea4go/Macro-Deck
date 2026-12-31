@@ -2,7 +2,8 @@ import { image } from '@kit.ImageKit'
 import { http, webSocket } from '@kit.NetworkKit'
 import { asset } from '@kit.AssetStoreKit'
 import { util } from '@kit.ArkTS'
-import { Folder, Profile, UiNode, Patch, request, socketUrl } from './Protocol'
+// 连接和手动切换共用配置选择规则。
+import { Folder, Profile, UiNode, Patch, request, socketUrl, selectProfile } from './Protocol'
 
 // 认证响应与面板数据分离，禁止将凭据传给界面。
 interface Auth {
@@ -110,6 +111,9 @@ export class Host {
   private watchdog: number = -1
   private closed: boolean = false
   private ready: boolean = false
+  // 选择器与目录使用同一批响应，过期请求不能覆盖新选择。
+  profiles: Profile[] = []
+  private loadVersion: number = 0
   profile?: Profile
   folders: Folder[] = []
   // 词典保持在当前主机的内存里，切换电脑时释放。
@@ -199,12 +203,17 @@ export class Host {
   }
 
   async load(profileId?: string): Promise<void> {
+    // 在首次等待前记录加载顺序。
+    const version = ++this.loadVersion
     // 优先使用主机为该设备分配的配置，文件夹网格可继承配置尺寸。
     const profiles = (JSON.parse(await this.api('profiles')) as Profiles).profiles
-    const id = profileId ?? this.profile?.id ?? this.secrets.device?.startupProfileId
-    const profile = profiles.find(p => p.id === id) ?? profiles[0]
+    // 普通刷新保留用户选择，首次连接才使用设备启动配置。
+    const profile = selectProfile(profiles, profileId, this.profile?.id, this.secrets.device?.startupProfileId)
     if (!profile) throw new Error('请在电脑端创建配置')
     const reply = JSON.parse(await this.api('folders?profileId=' + encodeURIComponent(profile.id))) as Folders
+    // 两个请求都成功后再一起提交，失败时保留原面板。
+    if (version !== this.loadVersion) return
+    this.profiles = profiles
     this.profile = profile
     this.folders = reply.folders
   }

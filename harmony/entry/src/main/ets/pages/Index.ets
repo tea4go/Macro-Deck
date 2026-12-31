@@ -8,6 +8,8 @@ import { Host, Body, forget } from './Host'
 // 触觉反馈只在本地执行，不改变主机事件。
 import { vibrator } from '@kit.SensorServiceKit'
 import { endpoint, Folder, Widget, UiNode, patchTree, interaction, target, touchDuration, resumeAction } from './Protocol'
+// 菜单使用与协议测试相同的目录排序和展开规则。
+import { FolderRow, folderRows, revealFolder, Profile } from './Protocol'
 
 // 拖动状态独立于主机快照。
 import { NodeRenderer } from './NodeRenderer'
@@ -84,6 +86,13 @@ struct Index {
   @State private locks: number = 0
   @State cards: Card[] = []
   @State folders: Folder[] = []
+  // 配置和目录一起更新，避免标题停留在上一个配置。
+  @State private profiles: Profile[] = []
+  @State private profileId: string = ''
+  @State private collapsed: string[] = []
+  private refreshVersion: number = 0
+  private switching: boolean = false
+  private refreshPending: boolean = false
   @State folder: string = ''
   @State rows: number = 3
   @State cols: number = 5
@@ -198,6 +207,11 @@ struct Index {
     this.locks = 0
     this.cards = []
     this.folders = []
+    // 断开后清理旧主机的菜单和待刷新标记。
+    this.profiles = []
+    this.collapsed = []
+    this.switching = false
+    this.refreshPending = false
     this.status = reason
   }
 
@@ -245,6 +259,9 @@ struct Index {
       await host.connect(code, this.clientId)
       if (this.host !== host) return
       this.folders = host.folders
+      // 首次连接和重连均以实际加载的配置为准。
+      this.profiles = host.profiles
+      this.profileId = host.profile?.id ?? ''
       this.busy = false
       this.online = true
       this.attempts = 0
@@ -292,7 +309,10 @@ struct Index {
     // 旧目录的手势不应锁住新面板。
     this.locks = 0
     this.cards = []
-    if (!folder) { this.status = '请在电脑端创建文件夹'; return }
+    // 空配置不能继续使用上一个目录的标识。
+    if (!folder) { this.folder = ''; this.status = '请在电脑端创建文件夹'; return }
+    // 主机跳转和返回都需要露出当前选中行。
+    this.collapsed = revealFolder(this.folders, this.collapsed, folder.id)
     this.folder = folder.id
     // 只记录主机确实存在的目录。
     this.remember(true)
@@ -338,17 +358,44 @@ struct Index {
   }
 
   private refresh(profile?: string, folder?: string, token?: string): void {
+    // 普通编辑通知延后处理，不能取消正在切换的目标配置。
+    if (!profile && this.switching) {
+      this.refreshPending = true
+      return
+    }
     // 合并电脑编辑面板时连续到达的通知。
     clearTimeout(this.reload)
     const host = this.host
     if (!host) return
+    // 显式切换立即执行，快速连选时只应用最后一次结果。
+    const version = ++this.refreshVersion
+    this.switching = !!profile
     this.reload = setTimeout(() => {
       host.load(profile).then(() => {
-        if (host !== this.host) return
+        if (host !== this.host || version !== this.refreshVersion) return
+        // 只有成功切换后才清除旧配置的路径和折叠状态。
+        const changed = this.profileId !== host.profile?.id
+        this.profileId = host.profile?.id ?? ''
+        this.profiles = host.profiles
         this.folders = host.folders
-        this.showFolder(folder ?? this.folder, token)
-      }).catch(() => { if (host === this.host) this.status = '刷新失败，请重新连接' })
-    }, 250)
+        if (changed) {
+          this.history = []
+          this.collapsed = []
+        }
+        this.showFolder(folder ?? (changed ? '' : this.folder), token)
+      }).catch(() => {
+        // 旧请求失败不应遮盖新面板。
+        if (host === this.host && version === this.refreshVersion) this.status = '刷新失败，请重新连接'
+      }).finally(() => {
+        // 合并切换期间收到的编辑事件。
+        if (host !== this.host || version !== this.refreshVersion) return
+        this.switching = false
+        if (this.refreshPending) {
+          this.refreshPending = false
+          this.refresh()
+        }
+      })
+    }, profile ? 0 : 250)
   }
 
   private receive(type: string, body: Body): void {
@@ -492,22 +539,56 @@ struct Index {
       if (this.optionsOpen) {
         Stack() {}.width('100%').height('100%').backgroundColor('#38000000').onClick(() => this.optionsOpen = false)
         Column({ space: 10 }) {
-          // 没有主机配置名称时沿用桌面应用名。
-          Text(this.host?.profile?.name ?? $r('app.string.app_name')).fontWeight(FontWeight.Bold).fontColor($r('app.color.primary_text'))
-          if (this.folders.length > 1) {
+          // 即使当前配置没有目录也允许切回其他配置。
+          Select(this.profiles.map((p: Profile): SelectOption => ({ value: p.name })))
+            .selected(this.profiles.findIndex(p => p.id === this.profileId))
+            .value(this.profiles.find(p => p.id === this.profileId)?.name ?? '选择配置')
+            .width('100%').accessibilityText('切换配置文件')
+            .onSelect(index => {
+              // 按标识切换，允许配置名称重复。
+              const selected = this.profiles[index]
+              if (selected && (selected.id !== this.profileId || this.switching)) {
+                this.pulse(10)
+                this.refresh(selected.id, '')
+              }
+            })
+          if (this.folders.length > 0) {
             Scroll() {
-              Column({ space: 6 }) {
-                ForEach(this.folders, (f: Folder) => {
-                  Button(f.name).width('100%').onClick(() => {
-                    this.optionsOpen = false
-                    if (this.folder !== f.id) {
-                      // 仅对手动选择目录反馈，主机推送的跳转不重复震动。
-                      this.pulse(10)
-                      this.history.push(this.folder)
-                      this.showFolder(f.id)
+              // 箭头和名称分开响应，展开时不切换面板。
+              Column() {
+                ForEach(folderRows(this.folders, this.collapsed), (row: FolderRow) => {
+                  Row() {
+                    if (row.branch) {
+                      Text(this.collapsed.includes(row.folder.id) ? '▶' : '▼')
+                        .width(36).height(44).fontSize(12).textAlign(TextAlign.Center)
+                        .fontColor($r('app.color.secondary_text'))
+                        .accessibilityText(this.collapsed.includes(row.folder.id) ? '展开' : '折叠')
+                        .onClick(() => {
+                          // 数组整体替换以触发可见行重算。
+                          this.collapsed = this.collapsed.includes(row.folder.id)
+                            ? this.collapsed.filter(id => id !== row.folder.id) : this.collapsed.concat(row.folder.id)
+                        })
+                    } else {
+                      // 固定占位宽度，防止弹性空白挤压叶子目录名称。
+                      Text('').width(36)
                     }
-                  })
-                }, (f: Folder) => f.id)
+                    // 默认星标与当前选中背景独立显示。
+                    Text('📁 ' + row.folder.name + (row.folder.isDefault ? '  ☆' : ''))
+                      .layoutWeight(1).constraintSize({ minHeight: 44 }).fontSize(15)
+                      .fontColor(this.folder === row.folder.id ? '#0857B5' : $r('app.color.primary_text'))
+                      .onClick(() => {
+                        // 手动进入目录时保留返回路径。
+                        this.optionsOpen = false
+                        if (this.folder !== row.folder.id) {
+                          this.pulse(10)
+                          this.history.push(this.folder)
+                          this.showFolder(row.folder.id)
+                        }
+                      })
+                  }.width('100%').padding({ left: Math.min(row.depth * 16, 96) }).borderRadius(8)
+                    .backgroundColor(this.folder === row.folder.id ? '#D8EBFF' : Color.Transparent)
+                // 同一目录改名或移动后需要重新构建该行。
+                }, (row: FolderRow) => JSON.stringify([row.folder.id, row.folder.name, row.depth, row.branch, row.folder.isDefault]))
               }
             // 横屏时为触觉开关和断开按钮留出空间。
             }.constraintSize({ maxHeight: Math.max(44, Math.min(this.heightVp * 0.45, this.heightVp - 230)) })
@@ -521,12 +602,25 @@ struct Index {
           }.width('100%')
           Button('断开连接').width('100%').backgroundColor($r('app.color.tab'))
             .fontColor($r('app.color.primary_text')).onClick(() => this.disconnect())
-        }.padding(16).width(216).borderRadius(20).backgroundColor($r('app.color.surface'))
-          .margin({ top: 56, right: 10 })
+        // 给深层目录留出缩进空间并适配窄屏。
+        }.padding(16).width(Math.min(300, this.widthVp - 20)).borderRadius(20).backgroundColor($r('app.color.surface'))
+          // 46 vp 按钮上下各留 8 vp，弹窗紧随按钮。
+          .margin({ top: 62, right: 10 })
       }
-      Button(this.optionsOpen ? '×' : '•••').width(40).height(40).margin(8)
-        .fontColor($r('app.color.secondary_text')).backgroundColor($r('app.color.tab')).opacity(0.75)
-        .accessibilityText('面板设置').onClick(() => this.optionsOpen = !this.optionsOpen)
+      // 保留原按钮热区和关闭符号尺寸。
+      Button() {
+        if (this.optionsOpen) {
+          Text('×').fontSize(28).fontWeight(FontWeight.Medium).fontColor($r('app.color.primary_text'))
+        } else {
+          // 固定横排三个圆点，避免字体宽度和系统字号导致换行。
+          Row({ space: 4 }) {
+            Circle().width(4).height(4).fill($r('app.color.primary_text'))
+            Circle().width(4).height(4).fill($r('app.color.primary_text'))
+            Circle().width(4).height(4).fill($r('app.color.primary_text'))
+          }
+        }
+      }.width(46).height(46).padding(0).margin(8).backgroundColor($r('app.color.tab'))
+        .accessibilityText(this.optionsOpen ? '关闭面板设置' : '面板设置').onClick(() => this.optionsOpen = !this.optionsOpen)
     }.width('100%').layoutWeight(1)
   }
 
